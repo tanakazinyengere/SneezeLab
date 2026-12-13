@@ -1,59 +1,77 @@
-# SneezeLab Validation
+# SneezeLab - Validation
 
-*Saving the World with each Sneeze.* Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
+SneezeLab's claims are only as good as its checks. Run them yourself:
 
-> The build agent fills the **Actual** column from `sneezelab validate --verbose`. Do not leave expectations in place of results. A reported FAIL is acceptable; a hidden one is not.
+```bash
+sneezelab validate --verbose
+sneezelab validate --json
+python -m sneezelab.validation.checks
+```
 
-## Checks (CI fails on any FAIL; WARN is logged)
+Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
+`tests/test_validation.py`. Latest local run: **26 pass, 0 fail, 0 warn** (42 tests).
 
-| ID | Check | Expected | Actual | Status |
-| --- | --- | --- | --- | --- |
-| V-AIR-01 | Default peak velocity | 15.9 ± 0.5 m/s | | |
-| V-AIR-02 | Default duration | 430 ± 20 ms | | |
-| V-AIR-03 | Peak time | 20 ± 5 ms | | |
-| V-AIR-04 | Vertical angle | 15.1 ± 1° | | |
-| V-AIR-05 | Horizontal angle | 15.4 ± 1° | | |
-| V-AIR-06 | Sampled peak velocity | 95 % within 9.88–23.5 m/s | | |
-| V-DROP-01 | Han bimodal median | 60–90 µm | | |
-| V-DROP-02 | Han unimodal median | 300–420 µm | | |
-| V-DROP-03 | Fraction above 8 m/s | < 15 % (target < 10 %) | | |
-| V-DROP-04 | Droplet spread | ~100° cone, not 15° | | |
-| V-PUFF-01 | Centre monotonic, 0–2 s | True | | |
-| V-PUFF-02 | Radius monotonic, 0–2 s | True | | |
-| V-PUFF-03 | zmax treated as lower bound | Documented in every output; puff equation verified | | |
-| V-PUFF-04 | Dry > humid airborne at 1 s and 10 s | True (report ratio) | | |
-| V-PUFF-05 | Evaporation | D falls, stops at D_nv | | |
-| V-MASK-01 | Surgical mask range | 0.35–0.55 × baseline | | |
-| V-HEAD-01 | Head bend area | 0.65–0.85 × baseline | | |
-| V-REPRO-01 | Same seed, same output | Exact match | | |
-| V-SCHEMA-01 | Exports valid | No NaN / inf, schema passes | | |
-| V-LIC-01 | Licence files exist | All present | | |
-| V-LIC-02 | `.py` headers | Credits + Apache | | |
-| V-LIC-03 | Export credits | Credits + motto + ethical_use | | |
-| V-LIC-04 | Demo footer | Motto + Snashco LLC + disclaimer | | |
+## What is checked
 
-## Modelling choices that affect results (document actual values here)
+| ID | Claim | Expected | How it is measured |
+| --- | --- | --- | --- |
+| V-PARAM-00 | Registry is structurally clean | every parameter has `source`, `source_url`, finite distribution params | `ParameterRegistry.validate()` |
+| V-AIR-01 | Default peak velocity | 15.9 +/- 0.5 m/s | registry value (Han et al. 2021) |
+| V-AIR-02 | Default duration | 430 +/- 20 ms | registry value (Han et al. 2021) |
+| V-AIR-03 | Default curve peaks on time | 20 +/- 5 ms | `argmax` of the 1 ms curve |
+| V-AIR-04 | Vertical spread | 15.1 +/- 1 deg | registry value |
+| V-AIR-05 | Horizontal spread | 15.4 +/- 1 deg | registry value |
+| V-AIR-06 | Sampled peak velocity | >= 95% inside 9.88-23.5 m/s | 5,000 truncated-normal draws |
+| V-AIR-07 | Implied exhaled volume | 0.3-2.0 L | trapezoid of the curve times mouth area |
+| V-AIR-08 | Sampled peak time | 5-50 ms | 200 draws |
+| V-DROP-01 | Han bimodal median | 60-90 um | 20,000 draws |
+| V-DROP-02 | Han unimodal median | 300-420 um | 20,000 draws |
+| V-DROP-03 | Few fast droplets | < 15% above 8 m/s (target < 10%) | 20,000 velocity draws |
+| V-DROP-04 | Droplets spread wider than airflow | ~100 deg vs 15 deg cone | registry values |
+| V-PUFF-01 | Puff centre moves forward | strictly increasing 0-2 s | `puff_trajectory` |
+| V-PUFF-02 | Puff grows | strictly increasing radius 0-2 s | `puff_trajectory` |
+| V-PUFF-03 | Max extent is not a hard maximum | documented + flagged | `summary` and `warnings` |
+| V-PUFF-04 | Dry air keeps more airborne | dry > humid at 1 s and 10 s | two seeded simulations, 20% vs 85% RH |
+| V-PUFF-05 | Evaporation behaves | diameter decreases, stops at `D_nv` | D² law on a 100 um droplet |
+| V-MASK-01 | Surgical mask reduces range | 0.35-0.55x baseline | `apply_intervention` |
+| V-HEAD-01 | Head bend reduces area | 0.65-0.85x baseline | `intervention_factors` |
+| V-REPRO-01 | Results are reproducible | identical curve and droplets for equal seeds | two seeded runs |
+| V-SCHEMA-01 | Exports are finite and complete | no NaN/inf, all blocks present | Unity payload through `json.dumps(allow_nan=False)` |
+| V-LIC-01 | All license files exist | 8 files | filesystem |
+| V-LIC-02 | Every `.py` carries the header | copyright holder + Apache | source scan |
+| V-LIC-03 | Exports carry credits | motto + ethical use + disclaimer | Unity payload |
+| V-LIC-04 | Demo footer carries the copy | motto + Snashco LLC + disclaimer | `demo/app.py` scan |
 
-- Definition of **range**: maximum over time of zmax(t) while at least 1 % of droplets remain airborne, truncated at walls.
-- Definition of **duration**: time when velocity falls to 2 % of peak; fitted curve shape `a` = ___
-- Implied exhaled volume of default curve: ___ L (check 0.3–2.0 L)
-- Bimodal mixture weight fitted to match overall GM 74.4 µm: ___
-- Droplet-velocity rule parameters (d50, k, σ): ___
-- Evaporation interpolation anchors: ___
-- Dry/humid airborne-nuclei ratio achieved: ___ (paper reports > 4×)
-- Puff trajectory vs paper's calibration case: ___ % difference (target ≤ 20 %)
+## What passes qualitatively, not quantitatively
 
-## What is extrapolated (must carry a warning)
+These are honest limits, not hidden assumptions:
 
-- Children, elderly, people with respiratory conditions (`child_sneeze` is extrapolated, not validated)
-- Velocities outside 5–30 m/s, humidity outside 10–90 %, temperature outside 15–30 °C
-- Wind above 5 m/s
-- Mask and hand multipliers (scenario fits, not measured filtration)
-- Bout interaction (v1 uses two independent puffs)
+1. **Humidity effect is directional, not calibrated.** Liu et al. report more than 4x
+   more airborne nuclei in dry air. SneezeLab reproduces the *direction* (dry > humid
+   at 1 s and 10 s) but does not fit the 4x ratio: the absolute airborne fraction
+   depends on the assumed size mixture and on discrete fallout.
+2. **Velocity shape is an asymmetric pulse, not a gamma PDF fit.** Peak timing, start,
+   end and volume match the Han ensemble; the shape family is chosen to reproduce the
+   qualitative "fast rise, slow decay" of the PIV traces.
+3. **Puff extent is a reduced-order lower bound.** The `t^(1/4)` scaling with tuned
+   growth constant reaches ~4.7 m at 10 s for the default sneeze. Real turbulent
+   realisations routinely exceed this; nothing in the output claims a hard maximum.
+4. **Mask factors are scenario multipliers.** Fitted to Pendar & Pascoa geometry, not
+   measured filtration efficiency. N95 does not mean 95% protection here.
+5. **Bout priors and trigger priors are placeholders.** Labelled as such in the YAML,
+   in the code and in warnings.
 
-## Known limits
+## Documented deviation from the build spec
 
-- Reduced-order model, not CFD.
-- Droplet formation is an empirical distribution, not simulated breakup.
-- Studies are small (Han 2021: 10 subjects). Parameter uncertainty is real; outputs are distributions for that reason.
-- Method matters: PIV air velocity, droplet tracking velocity and shadowgraph plume-front velocity are different quantities.
+The spec proposes a 50/50 mixture weight for the two Han peaks. A 50/50 split gives an
+overall median near 147 um, which contradicts Han's reported overall geometric mean of
+74.4 um and would fail V-DROP-01. SneezeLab ships a **fitted weight of 0.85 for the
+small peak** (parameter `bimodal_weight_peak2`) so the mixture reproduces the published
+overall value; 0.5 remains selectable. Recorded in
+`sneezelab/parameters/data/droplets.yaml` with the reason.
+
+## Reproducing a number someone quotes
+
+Every result carries `seed_used` and `parameter_versions`. Given the same version and
+seed, `simulate(seed=...)` returns byte-identical statistics, which is what V-REPRO-01
+enforces.

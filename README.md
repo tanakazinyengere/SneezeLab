@@ -54,6 +54,36 @@ sneezelab validate --verbose
 sneezelab run --preset normal_sneeze --seed 42 --output result.json
 ```
 
+## Validate the claims
+
+```bash
+sneezelab validate --verbose      # 26 checks: pass / fail / warn
+```
+
+Every check compares the shipping code against a published value or a hard invariant,
+and any `fail` exits non-zero. What passes, what is only qualitative, and the one
+documented deviation from the build spec are in `docs/VALIDATION.md`.
+
+## Demo
+
+```bash
+pip install -e ".[demo]"
+python -m sneezelab.demo          # or: streamlit run sneezelab/demo/app.py
+```
+
+Sliders for peak velocity, duration, humidity, temperature, mask, head angle and
+droplet distribution; charts for the velocity curve, puff path, range percentiles and
+airborne fraction; a one-click Unity JSON download.
+
+## Docs
+
+- `docs/ARCHITECTURE.md` - module map and design rules
+- `docs/PARAMETERS.md` - all 100 parameters with sources (generated from the YAML)
+- `docs/VALIDATION.md` - what passes, what is extrapolated, what is a placeholder
+- `docs/GAMES.md` - contamination zone, ventilation, mask tradeoff, humidity, bout,
+  stealth and animation recipes
+- `docs/LICENSING.md` - plain-English licensing
+
 ## Game example (Unity)
 
 ```python

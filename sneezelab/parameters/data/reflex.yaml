@@ -1,0 +1,188 @@
+# SneezeLab Parameter Data
+# Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
+# Licensed under CC-BY-4.0. Attribution required. See LICENSE-DATA.
+# Each parameter below cites its original scientific source - cite both.
+#
+# HEURISTIC, NOT CLINICAL. The trigger probabilities and bout priors are
+# placeholders pending validation data. They are never presented as published facts.
+group: reflex
+
+parameters:
+  trigger_dust:
+    value: 0.35
+    unit: probability
+    method: "Heuristic priors, labelled as heuristic in code and docs."
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_pollen:
+    value: 0.45
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_smoke:
+    value: 0.55
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_capsaicin:
+    value: 0.80
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_cold_air:
+    value: 0.25
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_bright_light:
+    value: 0.20
+    unit: probability
+    method: "Photic sneeze reflex prior."
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_allergen:
+    value: 0.60
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_infection:
+    value: 0.50
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_unknown:
+    value: 0.15
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  trigger_custom:
+    value: 0.30
+    unit: probability
+    source: "SneezeLab heuristic prior (placeholder, needs validation data)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12098519/"
+    warning: "Placeholder prior, not a clinical probability."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  probability_cap:
+    value: 0.95
+    unit: probability
+    method: "The reflex layer must never claim certainty."
+    source: "SneezeLab design constraint"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  probability_floor:
+    value: 0.02
+    unit: probability
+    source: "SneezeLab design constraint"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bout_p_single:
+    value: 0.55
+    unit: probability
+    method: "Placeholder prior: bout of 1, needs validation data. NOT a published fact."
+    source: "SneezeLab placeholder prior"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/12012947/"
+    warning: "Placeholder prior, not a published distribution."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bout_p_double:
+    value: 0.30
+    unit: probability
+    method: "Placeholder prior, needs validation data."
+    source: "SneezeLab placeholder prior"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/12012947/"
+    warning: "Placeholder prior, not a published distribution."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bout_p_triple:
+    value: 0.10
+    unit: probability
+    method: "Placeholder prior, needs validation data."
+    source: "SneezeLab placeholder prior"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/12012947/"
+    warning: "Placeholder prior, not a published distribution."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bout_p_quad:
+    value: 0.05
+    unit: probability
+    method: "Placeholder prior for 4+ sneezes, needs validation data."
+    source: "SneezeLab placeholder prior"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/12012947/"
+    warning: "Placeholder prior, not a published distribution."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  inter_sneeze_median:
+    value: 1.2
+    unit: s
+    distribution: lognormal
+    distribution_params: { sigma: 0.5, low: 0.3, high: 5.0 }
+    method: "Placeholder prior, needs validation data."
+    source: "SneezeLab placeholder prior"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/12012947/"
+    warning: "Placeholder prior, not a published distribution."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  sensitivity_factor_offset:
+    value: 0.5
+    unit: probability
+    method: "Multiplier 0.5 + sensitivity keeps a low-sensitivity person possible, never zero."
+    source: "SneezeLab design constraint"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  baseline_daily_sneezes:
+    value: 4.0
+    unit: count/day
+    method: "Upper bound: >95% of 80 people had <4 sneezes + nose blows per day (diary, not acoustic)."
+    source: "Hansen & Mygind 2002"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/12012947/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"

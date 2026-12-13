@@ -1,0 +1,178 @@
+# SneezeLab Parameter Data
+# Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
+# Licensed under CC-BY-4.0. Attribution required. See LICENSE-DATA.
+# Each parameter below cites its original scientific source - cite both.
+group: droplets
+
+parameters:
+  unimodal_gm:
+    value: 360.1
+    unit: um
+    distribution: lognormal
+    distribution_params: { gsd: 1.5 }
+    source: "Han et al. 2013, droplet size distribution (unimodal)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  unimodal_gsd:
+    value: 1.5
+    unit: ratio
+    source: "Han et al. 2013, droplet size distribution (unimodal)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_gm_overall:
+    value: 74.4
+    unit: um
+    source: "Han et al. 2013, droplet size distribution (bimodal overall)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_gsd_overall:
+    value: 1.7
+    unit: ratio
+    source: "Han et al. 2013, droplet size distribution (bimodal overall)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_gm_peak1:
+    value: 386.2
+    unit: um
+    source: "Han et al. 2013, droplet size distribution (large peak)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_gsd_peak1:
+    value: 1.8
+    unit: ratio
+    source: "Han et al. 2013, droplet size distribution (large peak)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_gm_peak2:
+    value: 72.0
+    unit: um
+    source: "Han et al. 2013, droplet size distribution (small peak)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_gsd_peak2:
+    value: 1.5
+    unit: ratio
+    source: "Han et al. 2013, droplet size distribution (small peak)"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  bimodal_weight_peak2:
+    value: 0.85
+    unit: fraction
+    method: "Fitted so the mixture reproduces Han's reported overall geometric mean 74.4 um / GSD 1.7. A 50/50 split does not reproduce it; 0.5 remains selectable."
+    source: "SneezeLab fit to Han et al. 2013"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    warning: "Mixture weight is a fitted parameter, not a published value."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  pareto_B:
+    value: 0.061
+    unit: m
+    distribution: pareto
+    distribution_params: { alpha: 1.0, d_min_um: 1.0, d_max_um: 1000.0, B_m: 0.061 }
+    source: "Liu et al. 2021, N(D) = B / D^2"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  pareto_d_min:
+    value: 1.0
+    unit: um
+    source: "Liu et al. 2021, droplet diameter range"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  pareto_d_max:
+    value: 1000.0
+    unit: um
+    source: "Liu et al. 2021, droplet diameter range"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ejected_volume:
+    value: 13.2
+    unit: uL
+    source: "Liu et al. 2021, 1 L exhalation at 20 m/s"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ejected_droplet_count:
+    value: 61650
+    unit: count
+    source: "Liu et al. 2021, 1 L exhalation at 20 m/s"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  droplet_velocity_median:
+    value: 3.0
+    unit: m/s
+    distribution: lognormal
+    distribution_params: { sigma: 0.55, low: 0.1, high: 18.0 }
+    range_min: 2.0
+    range_max: 5.4
+    source: "Han et al. 2021, particle tracking velocimetry (35 sneezes, 4 subjects)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  droplet_fast_threshold:
+    value: 8.0
+    unit: m/s
+    method: "Fewer than 10% of droplets exceed 8 m/s in the PTV measurements."
+    source: "Han et al. 2021, particle tracking velocimetry"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  droplet_max_velocity_avg:
+    value: 16.5
+    unit: m/s
+    source: "Han et al. 2021, particle tracking velocimetry"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  droplet_cone:
+    value: 100.0
+    unit: deg
+    method: "Droplets spread far wider than the 15 degree airflow cone. Do not conflate the two."
+    source: "Han et al. 2021, particle tracking velocimetry"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  small_mid_split:
+    value: 5.0
+    unit: um
+    source: "Aerosol convention, <5 um stays airborne"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  mid_large_split:
+    value: 100.0
+    unit: um
+    source: "Aerosol convention, >100 um is ballistic"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"

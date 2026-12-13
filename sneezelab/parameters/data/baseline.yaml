@@ -1,0 +1,112 @@
+# SneezeLab Parameter Data
+# Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
+# Licensed under CC-BY-4.0. Attribution required. See LICENSE-DATA.
+# Each parameter below cites its original scientific source - cite both.
+group: baseline
+
+parameters:
+  temperature_default:
+    value: 20.0
+    unit: C
+    valid_range: [15.0, 30.0]
+    warning_outside_valid: "Room temperature outside the 15-30 C validation envelope."
+    source: "SneezeLab baseline (indoor reference condition)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  humidity_default:
+    value: 45.0
+    unit: percent_RH
+    valid_range: [10.0, 90.0]
+    warning_outside_valid: "Relative humidity outside the 10-90% validation envelope."
+    source: "Han et al. 2021 study conditions"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  humidity_dry_threshold:
+    value: 30.0
+    unit: percent_RH
+    method: "Below 30% RH is reported as 'dry'; above 60% as 'humid'."
+    source: "SneezeLab labelling convention"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  humidity_humid_threshold:
+    value: 60.0
+    unit: percent_RH
+    source: "SneezeLab labelling convention"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ach_still:
+    value: 0.3
+    unit: air_changes_per_hour
+    source: "SneezeLab ventilation convention (still room)"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ach_poor:
+    value: 1.0
+    unit: air_changes_per_hour
+    source: "SneezeLab ventilation convention (poor ventilation)"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ach_normal:
+    value: 3.0
+    unit: air_changes_per_hour
+    source: "SneezeLab ventilation convention (typical room)"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ach_well_ventilated:
+    value: 6.0
+    unit: air_changes_per_hour
+    source: "SneezeLab ventilation convention (well ventilated)"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  ach_outdoor:
+    value: 12.0
+    unit: air_changes_per_hour
+    source: "SneezeLab ventilation convention (outdoor / infinite dilution)"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  sound_radius_base:
+    value: 2.0
+    unit: m
+    method: "GAME HEURISTIC, not physics: sound_radius = base + gain * peak_velocity."
+    source: "SneezeLab game heuristic"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    warning: "Audible radius is a gameplay heuristic, not a measured acoustic quantity."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  sound_radius_gain:
+    value: 0.55
+    unit: m_per_m_per_s
+    source: "SneezeLab game heuristic"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    warning: "Audible radius is a gameplay heuristic, not a measured acoustic quantity."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  germane_safe_distance:
+    value: 4.0
+    unit: m
+    method: "Pendar & Pascoa report a safe distance around 4 m under their Eulerian-Lagrangian setup."
+    source: "Pendar & Pascoa 2020"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8726427/"
+    warning: "Context-specific, not a universal safe distance."
+    version: "1.0"
+    last_reviewed: "2026-12-12"

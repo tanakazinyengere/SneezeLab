@@ -1,0 +1,144 @@
+# SneezeLab Parameter Data
+# Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
+# Licensed under CC-BY-4.0. Attribution required. See LICENSE-DATA.
+# Each parameter below cites its original scientific source - cite both.
+group: puff
+
+parameters:
+  entrainment_alpha:
+    value: 0.24
+    unit: ratio
+    method: "Entrainment coefficient of the turbulent puff."
+    source: "Liu et al. 2021 / Bourouiba 2014 puff theory"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  drag_C:
+    value: 0.22
+    unit: ratio
+    source: "Liu et al. 2021 / Bourouiba 2014 puff theory"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  virtual_origin_time:
+    value: 0.002
+    unit: s
+    method: "One calibration, not a universal constant (Liu et al.)."
+    source: "Liu et al. 2021 calibration"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  virtual_origin_distance:
+    value: 0.26
+    unit: m
+    method: "One calibration, not a universal constant (Liu et al.)."
+    source: "Liu et al. 2021 calibration"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  injection_time:
+    value: 0.085
+    unit: s
+    method: "Ejection phase 0-150 ms is jet-like; puff phase follows."
+    source: "Liu et al. 2021 calibration"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  injection_distance:
+    value: 0.33
+    unit: m
+    source: "Liu et al. 2021 calibration"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  growth_k4:
+    value: 27.7
+    unit: m^4/s
+    method: "Tuned so the t^(1/4) puff power law reaches ~2.7 m at 2 s for the default sneeze. Reduced-order fit, not a measurement."
+    source: "SneezeLab fit to Bourouiba 2014 puff scaling"
+    source_url: "https://dspace.mit.edu/handle/1721.1/101386"
+    warning: "Reduced-order fit. Treat trajectory as an estimate, not a prediction."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  evaporation_dry:
+    value: 2.5e-7
+    unit: m^2/s
+    method: "D^2-law effective coefficient at dry conditions (RH <= 20%)."
+    source: "Liu et al. 2021 humidity study"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  evaporation_humid:
+    value: 1.0e-9
+    unit: m^2/s
+    method: "D^2-law effective coefficient at humid conditions (RH >= 90%)."
+    source: "Liu et al. 2021 humidity study"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  nonvolatile_fraction:
+    value: 0.01
+    unit: fraction
+    method: "psi0 = 1%: terminal nucleus diameter D_nv = D0 * psi0^(1/3)."
+    source: "Liu et al. 2021, dry > 4x nuclei vs humid"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  gravity:
+    value: 9.81
+    unit: m/s^2
+    source: "Standard gravity"
+    source_url: "https://physics.nist.gov/cgi-bin/cuu/Value?gn"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  air_dynamic_viscosity:
+    value: 1.81e-5
+    unit: Pa*s
+    source: "Air at 20 C, standard value"
+    source_url: "https://www.engineeringtoolbox.com/air-absolute-kinematic-viscosity-d_601.html"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  droplet_density:
+    value: 1000.0
+    unit: kg/m^3
+    source: "Water-like respiratory fluid density"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  air_mean_free_path:
+    value: 6.8e-8
+    unit: m
+    source: "Air at standard conditions (Cunningham slip correction)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  simulation_end_time:
+    value: 10.0
+    unit: s
+    method: "v1 reports 0-10 s. Longer rooms are extrapolation."
+    source: "SneezeLab convention"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  simulation_samples:
+    value: 201
+    unit: count
+    source: "SneezeLab convention"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"

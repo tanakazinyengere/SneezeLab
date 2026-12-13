@@ -1,46 +1,73 @@
-# SneezeLab Architecture
+# SneezeLab - Architecture
 
-*Saving the World with each Sneeze.* Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
-
-## Pipeline
+One interface, four physical layers, one parameter registry.
 
 ```
-TRIGGER → AIRFLOW → DROPLETS → PUFF / CLOUD → EVAPORATION → FALLOUT → ROOM
- reflex/   airflow/   droplets/    puff/         puff/         puff/     puff/
-                              ↑ scenarios/ (masks, head angle, presets)
-                              ↓ simulation/ (orchestrator + Monte Carlo)
-                              ↓ export/ · cli/ · demo/   (thin layers, not core)
+TRIGGER -> AIRFLOW -> DROPLETS -> PUFF / CLOUD -> EVAPORATION + FALLOUT
+                    \_____________________________/
+                              sim ulate()
 ```
-
-## Layers
-
-1. **Core (Layer 1):** `parameters`, `reflex`, `airflow`, `droplets`, `puff`, `scenarios`, `simulation`, `validation`.
-2. **Wrappers (Layer 2):** `export`, `cli`, `demo`.
-3. **Apps (Layer 3):** Unity / Unreal / Godot scenes, classroom demos, ventilation tools — outside this repo.
 
 ## Module map
 
-| Module | Responsibility | Key functions |
+| Module | Responsibility | Key entry points |
 | --- | --- | --- |
-| `parameters/registry.py` | Single source of truth for every constant | `get`, `value`, `list`, `validate_all`, `versions` |
-| `reflex/` | Sneeze probability, bout size, interval | `trigger_probability`, `sample_bout_size`, `sample_inter_sneeze_interval_s` |
-| `airflow/` | Velocity-time curve, spread angles, mouth geometry | `gamma_velocity_curve`, `sample_peak_velocity`, `sample_duration`, `mouth_area_m2`, `head_direction` |
-| `droplets/` | Size and velocity distributions, classes | `sample_diameters`, `sample_droplet_velocities`, `droplet_stats` |
-| `puff/bourouiba.py` | Cloud centre, radius, max extent | `puff_trajectory` |
-| `puff/evaporation.py` | D²-law, nucleus formation | `evaporate_diameter` |
-| `puff/fallout.py` | Stokes settling, discrete fallout | `is_fallen_out` |
-| `puff/room.py` | Ventilation, wind, walls | `ventilation_decay`, `wind_advection`, `apply_room_effects` |
-| `scenarios/` | Masks, head angle, environments, 8 presets | `apply_mask`, `load_preset` |
-| `simulation/` | One sneeze, Monte Carlo, results | `simulate`, `monte_carlo` |
-| `export/` | Game JSON with mandatory credits | `export_unity`, `export_unreal`, `export_godot` |
-| `validation/` | CI checks against published values | `run_all_checks` |
+| `sneezelab.config` | Identity, credits, disclaimer, license file list | `credits()`, `DISCLAIMER` |
+| `sneezelab.models` | Pydantic v2 inputs and outputs (`.model_dump()`, JSON schema) | `SneezeInput`, `SneezeResult`, `MonteCarloResult` |
+| `sneezelab.parameters` | Single source of truth for every constant | `registry()`, `ParameterRegistry` |
+| `sneezelab.reflex` | Trigger probability, bout size, inter-sneeze gap | `trigger_probability`, `sample_bout` |
+| `sneezelab.airflow` | Velocity-time curve, mouth geometry, cone | `velocity_curve`, `mouth_area_m2`, `initial_cone` |
+| `sneezelab.droplets` | Four size distributions, velocities, classes | `sample_diameters`, `droplet_stats` |
+| `sneezelab.puff` | Puff scalings, D² evaporation, fallout, room | `puff_trajectory`, `evaporate_diameter`, `airborne_fractions` |
+| `sneezelab.scenarios` | Presets, masks, environments | `get_preset`, `apply_intervention` |
+| `sneezelab.simulation` | Orchestration and percentiles | `simulate`, `monte_carlo` |
+| `sneezelab.export` | JSON / CSV / Unity / Unreal / Godot | `export`, `build_unity_payload` |
+| `sneezelab.validation` | Published checks, pass/fail/warn | `run_all` |
+| `sneezelab.cli` | `sneezelab run / monte-carlo / validate / export / preset / param` | `main` |
+| `sneezelab.demo` | Streamlit sliders and charts | `demo/app.py` |
 
 ## Design rules
 
-- No physics constants outside `parameters/`.
-- `rng = np.random.default_rng(seed)` passed explicitly; Monte Carlo uses spawned child seeds.
-- Pydantic v2 models for all inputs and outputs.
-- Every output is a distribution and labels what it is (air velocity vs droplet velocity vs plume front).
-- Out-of-range inputs: warn, clamp, log. Never silently extrapolate.
-- Exporters build credits from one function and refuse to write without it.
-- v2 items (CFD backend, continuous fallout, two-puff interaction, audio detection, GPU) are documented TODOs, never built in v1.
+1. **No hardcoded physics outside the registry.** Every constant is loaded from
+   `sneezelab/parameters/data/*.yaml` with `value`, `unit`, `source`, `source_url`,
+   `version`, `last_reviewed`. If a number has no source, it is labelled as a
+   SneezeLab assumption or a placeholder.
+2. **Everything is a distribution.** Results report p10 / p50 / p90 / p95 and always
+   carry `seed_used`, so any number can be reproduced exactly.
+3. **Credits travel with the data.** `credits()` is injected into every result and
+   every export; `require_credits()` refuses to emit a payload without the motto and
+   the ethical-use notice.
+4. **Warnings are part of the output.** Extrapolation (peak velocity, duration,
+   volume, humidity, temperature, children), placeholder priors and mask semantics
+   all surface in `result.warnings`, not in a comment nobody reads.
+5. **`max_extent_m` is a lower bound.** Turbulent puffs exceed the reduced-order
+   prediction; every result says so in `summary` and `warnings`.
+
+## Data flow of one sneeze
+
+1. `resolve_input` merges a preset or an explicit `SneezeInput` and pins the seed.
+2. Airflow: sample peak velocity, duration and peak time (or use pinned values);
+   build the velocity curve; integrate it against the mouth ellipse to get an
+   implied exhaled volume and warn outside 0.3-2.0 L.
+3. Droplets: sample diameters and velocities; reduce to statistics and size classes.
+4. Puff: integrate the `t^(1/4)` puff scaling to 10 s; evaporate by the D² law while
+   integrating settling versus cloud radius to get airborne and deposited fractions.
+5. Percentiles: resample the peak-velocity ensemble, recompute the puff extent at
+   10 s for each, and report p10/p50/p90/p95 (after any intervention multiplier).
+6. Assembly: `SneezeResult` with credits, parameter versions, warnings and disclaimer.
+
+## Extension points
+
+- **New parameter:** add an entry to the right YAML and regenerate
+  `docs/PARAMETERS.md` with `python scripts/gen_parameters_doc.py`.
+- **New preset:** add to `_PRESETS` in `sneezelab/scenarios/presets.py` plus any
+  caveat to `PRESET_WARNINGS`; the CLI picks it up automatically.
+- **New engine exporter:** add `build_<engine>_payload` using `base_payload`, then
+  register it in `sneezelab/export/__init__.py:ENGINES`.
+- **CFD (v2):** `sneezelab/droplets/formation.py` already names the sheet/ligament
+  breakup physics and the Dimensionless groups; `formation_model` is the switch.
+
+## Deliberate non-goals in v1
+
+No diagnosis, no infection classifier, no photic-sneeze genetics, no microphone or
+audio, no CFD solve, no neural model, no engine SDK dependency.

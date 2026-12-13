@@ -1,0 +1,150 @@
+# SneezeLab Parameter Data
+# Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
+# Licensed under CC-BY-4.0. Attribution required. See LICENSE-DATA.
+# Each parameter below cites its original scientific source - cite both.
+group: airflow
+
+parameters:
+  peak_velocity:
+    value: 15.9
+    unit: m/s
+    distribution: truncated_normal
+    distribution_params: { mean: 15.9, sd: 2.8, low: 9.88, high: 23.5 }
+    range_min: 9.88
+    range_max: 23.5
+    population: "10 healthy young adults, 5 male / 5 female"
+    n: 10
+    method: "High-frequency PIV at 2986 Hz"
+    source: "Han et al. 2021, Building and Environment"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    valid_range: [5.0, 30.0]
+    warning_outside_valid: "Peak velocity outside validated PIV range. Result is extrapolation."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  peak_time:
+    value: 20.0
+    unit: ms
+    distribution: truncated_normal
+    distribution_params: { mean: 20.0, sd: 6.0, low: 5.0, high: 50.0 }
+    range_min: 5.0
+    range_max: 50.0
+    source: "Han et al. 2021, Building and Environment (PVT)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    valid_range: [5.0, 50.0]
+    warning_outside_valid: "Peak time outside the measured 5-50 ms window."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  duration:
+    value: 430.0
+    unit: ms
+    distribution: lognormal
+    distribution_params: { median: 430.0, sigma: 0.28, low: 123.0, high: 828.0 }
+    range_min: 123.0
+    range_max: 828.0
+    source: "Han et al. 2021, Building and Environment (SDT)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    valid_range: [123.0, 828.0]
+    warning_outside_valid: "Sneeze duration outside the measured 123-828 ms range."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  spread_vertical:
+    value: 15.1
+    unit: deg
+    distribution: truncated_normal
+    distribution_params: { mean: 15.1, sd: 1.5, low: 10.0, high: 20.0 }
+    range_min: 10.0
+    range_max: 20.0
+    source: "Han et al. 2021, Building and Environment"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    valid_range: [10.0, 20.0]
+    warning_outside_valid: "Vertical spread outside the measured 10-20 degrees."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  spread_horizontal:
+    value: 15.4
+    unit: deg
+    distribution: truncated_normal
+    distribution_params: { mean: 15.4, sd: 1.5, low: 10.0, high: 20.0 }
+    range_min: 10.0
+    range_max: 20.0
+    source: "Han et al. 2021, Building and Environment"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    valid_range: [10.0, 20.0]
+    warning_outside_valid: "Horizontal spread outside the measured 10-20 degrees."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  mouth_width_male:
+    value: 0.047
+    unit: m
+    source: "Han et al. 2021, Building and Environment"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  mouth_width_female:
+    value: 0.039
+    unit: m
+    source: "Han et al. 2021, Building and Environment"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  mouth_height_ratio:
+    value: 0.5
+    unit: ratio
+    method: "Ellipse aspect assumption: mouth half-height = 0.5 x half-width. Documented assumption."
+    source: "SneezeLab assumption, ellipse mouth model"
+    source_url: "https://github.com/tanakazinyengere/SneezeLab"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  exhaled_volume:
+    value: 1.0
+    unit: L
+    range_min: 0.3
+    range_max: 2.0
+    source: "Liu et al. 2021, Physics of Fluids (1 L exhalation)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8110525/"
+    valid_range: [0.3, 2.0]
+    warning_outside_valid: "Exhaled volume outside 0.3-2.0 L; volume check is extrapolated."
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  rise_power:
+    value: 2.0
+    unit: exponent
+    method: "Quadratic rise fitted to the Han qualitative gamma shape (fast rise, slow decay)."
+    source: "Han et al. 2021 shape, SneezeLab fit"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  decay_quarters:
+    value: 4.0
+    unit: count
+    method: "Exponential decay time constant = (duration - peak_time) / 4, so v(duration) ~ 2% of peak."
+    source: "Han et al. 2021 shape, SneezeLab fit"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  room_temperature_study:
+    value: 24.0
+    unit: C
+    source: "Han et al. 2021 study conditions"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"
+
+  room_humidity_study:
+    value: 42.5
+    unit: percent_RH
+    source: "Han et al. 2021 study conditions (40-45%)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    version: "1.0"
+    last_reviewed: "2026-12-12"

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sneezelab"
+version = "0.1.0"
+description = "SneezeLab - open, validated mechanics of a sneeze: trigger to puff. Saving the World with each Sneeze."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0 WITH SneezeLab-Ethical-Use-Addendum" }
+authors = [{ name = "Tanaka Zinyengere" }]
+keywords = ["sneeze", "aerosol", "airflow", "droplets", "puff", "game-development"]
+dependencies = [
+  "pydantic>=2.6",
+  "numpy>=1.26",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+demo = ["streamlit>=1.30"]
+notebooks = ["matplotlib>=3.8", "jupyter>=1.0"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+sneezelab = "sneezelab.cli.main:main"
+
+[project.urls]
+Homepage = "https://github.com/tanakazinyengere/SneezeLab"
+Repository = "https://github.com/tanakazinyengere/SneezeLab"
+
+[tool.setuptools.packages.find]
+include = ["sneezelab*"]
+
+[tool.setuptools.package-data]
+"sneezelab.parameters" = ["data/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
