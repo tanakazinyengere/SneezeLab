@@ -11,6 +11,62 @@ python -m sneezelab.validation.checks
 Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
 `tests/test_validation.py`. Latest local run: **26 pass, 0 fail, 0 warn** (42 tests).
 
+**Last run (2026-12-13):**
+```
+[PASS] V-PARAM-00   expected: parameter registry has no structural problems
+            actual: 100 parameters loaded
+[PASS] V-AIR-01     expected: 15.9 +/- 0.5
+            actual: 15.9
+[PASS] V-AIR-02     expected: 430.0 +/- 20.0
+            actual: 430.0
+[PASS] V-AIR-04     expected: 15.1 +/- 1.0
+            actual: 15.1
+[PASS] V-AIR-05     expected: 15.4 +/- 1.0
+            actual: 15.4
+[PASS] V-AIR-03     expected: peak at 20 +/- 5 ms
+            actual: 20.0 ms
+[PASS] V-AIR-08     expected: sampled peak time within 5-50 ms
+            actual: 5.0-35.9 ms
+[PASS] V-AIR-06     expected: >= 95% of samples within 9.88-23.5
+            actual: 100.0%
+[PASS] V-AIR-07     expected: implied volume 0.3-2.0 L
+            actual: 1.24 L
+[PASS] V-DROP-01    expected: han bimodal median 60-90 um
+            actual: 78.5 um
+[PASS] V-DROP-02    expected: unimodal median 300-420 um
+            actual: 361.4 um
+[PASS] V-DROP-03    expected: fraction > 8 m/s < 15% (target < 10%)
+            actual: 3.6%
+[PASS] V-DROP-04    expected: droplet cone ~100 deg and wider than the 15 deg airflow cone
+            actual: 100.0 deg vs airflow 15.1 deg
+[PASS] V-PUFF-01    expected: centre monotonic 0-2 s
+            actual: True
+[PASS] V-PUFF-02    expected: radius monotonic 0-2 s
+            actual: True
+[PASS] V-PUFF-03    expected: max extent documented as a lower bound
+            actual: flag=True, documented=True
+[PASS] V-PUFF-04    expected: dry airborne > humid airborne at 1 s and 10 s
+            actual: 1 s: 0.916 vs 0.861; 10 s: 0.891 vs 0.861
+[PASS] V-PUFF-05    expected: diameter decreases, stops at nucleus 21.5 um
+            actual: [100.0, 86.6, 21.54, 21.54]
+[PASS] V-MASK-01    expected: surgical mask range 0.35-0.55x baseline
+            actual: 0.450x
+[PASS] V-HEAD-01    expected: head bend area 0.65-0.85x baseline
+            actual: 0.722x
+[PASS] V-REPRO-01   expected: same seed -> identical velocity curve and droplet sample
+            actual: curve=True, droplets=True
+[PASS] V-SCHEMA-01  expected: export serialises with no NaN/inf and has all required blocks
+            actual: 4869 bytes, missing=[]
+[PASS] V-LIC-01     expected: all license files exist
+            actual: missing=[]
+[PASS] V-LIC-02     expected: every .py carries the copyright + Apache header
+            actual: all files OK
+[PASS] V-LIC-03     expected: exports carry credits with motto and ethical use
+            actual: True
+[PASS] V-LIC-04     expected: demo footer has motto, credits and disclaimer
+            actual: True
+```
+
 ## What is checked
 
 | ID | Claim | Expected | How it is measured |

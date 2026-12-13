@@ -1,0 +1,221 @@
+# DECISIONS.md — Paper-vs-Doc Mismatches and Design Choices
+
+This file documents every place where SneezeLab's implementation diverges from the cited papers, or where a design choice was made that is not directly supported by a citation. Each entry links to the parameter(s) and validation check(s) affected.
+
+---
+
+## 1. Airflow Velocity Curve Shape (Han et al. 2021)
+
+**Paper:** Han et al. 2021 shows a qualitative gamma-like shape (fast rise, slow decay) but does not publish the functional form or coefficients.
+
+**SneezeLab choice:** Quadratic rise (power=2) to peak at 20 ms, then exponential decay with time constant = (duration - peak_time) / 4, so velocity at end ≈ 2% of peak.
+
+**Parameters:** `rise_power` (2.0), `decay_quarters` (4.0)
+
+**Validation:** V-AIR-03 (peak at 20±5 ms), V-AIR-02 (duration 430±20 ms)
+
+**Why:** The paper only shows a figure. A simple parametric form enables sampling and sensitivity analysis. The decay_quarters=4 is chosen so the curve naturally decays to near-zero by the reported duration.
+
+---
+
+## 2. Mouth Height (Han et al. 2021)
+
+**Paper:** Reports mouth width (male 47 mm, female 39 mm). Does not report mouth height.
+
+**SneezeLab choice:** Ellipse assumption — mouth half-height = 0.5 × half-width.
+
+**Parameter:** `mouth_height_ratio` = 0.5
+
+**Validation:** Affects implied volume (V-AIR-07: 1.24 L within 0.3–2.0 L)
+
+**Why:** Needed to compute cross-sectional area for volume integration. Documented as assumption with warning.
+
+---
+
+## 3. Exhaled Volume (Liu et al. 2021, not Han et al. 2021)
+
+**Paper:** Han et al. 2021 does not report exhaled volume. Liu et al. 2021 uses 1 L exhalation for their sneeze model.
+
+**SneezeLab choice:** `exhaled_volume` = 1.0 L (from Liu et al. 2021), range 0.3–2.0 L.
+
+**Parameter:** `exhaled_volume`
+
+**Validation:** V-AIR-07 (implied volume 0.3–2.0 L, actual 1.24 L)
+
+**Why:** Volume is needed to check mass conservation. Using Liu's value keeps the two papers consistent.
+
+---
+
+## 4. Droplet Velocity Distribution Range Extension (Han et al. 2021)
+
+**Paper:** Han et al. 2021 PTV: median 3.0 m/s, range 2.0–5.4 m/s (35 sneezes, 4 subjects).
+
+**SneezeLab choice:** Lognormal with median 3.0, sigma=0.55, but extended sampling range 0.1–18.0 m/s to allow rare fast droplets.
+
+**Parameter:** `droplet_velocity_median` (3.0), distribution_params `{sigma: 0.55, low: 0.1, high: 18.0}`
+
+**Validation:** V-DROP-03 (fraction > 8 m/s < 15%, actual 3.6%)
+
+**Why:** The paper's 5.4 m/s max is from a small sample (n=35). Extending the tail allows the model to produce the rare fast droplets that the paper notes exist (<10% exceed 8 m/s).
+
+---
+
+## 5. Bimodal Mixture Weight (Han et al. 2013)
+
+**Paper:** Han et al. 2013 reports bimodal peaks (GM 386.2 and 72.0 µm) and overall GM 74.4 µm / GSD 1.7, but does not report the mixture weight.
+
+**SneezeLab choice:** Fit weight of small peak = 0.85 to reproduce the reported overall GM and GSD.
+
+**Parameter:** `bimodal_weight_peak2` = 0.85
+
+**Warning:** "Mixture weight is a fitted parameter, not a published value."
+
+**Validation:** V-DROP-01 (bimodal median 60–90 µm, actual 78.5 µm)
+
+**Why:** Without the weight, the bimodal distribution cannot be sampled. The fit reproduces the paper's summary statistics.
+
+---
+
+## 6. Puff Growth Coefficient k4 (Liu et al. 2021 / Bourouiba 2014)
+
+**Paper:** Liu et al. 2021 cites Bourouiba 2014 t^(1/4) scaling but does not report the coefficient k4 for a sneeze.
+
+**SneezeLab choice:** `growth_k4` = 27.7 m⁴/s, tuned so the puff reaches ~2.7 m at 2 s for the default sneeze.
+
+**Warning:** "Reduced-order fit. Treat trajectory as an estimate, not a prediction."
+
+**Validation:** V-PUFF-01, V-PUFF-02 (monotonic centre/radius), V-PUFF-03 (max extent documented as lower bound)
+
+**Why:** The t^(1/4) law needs a coefficient. This is a one-time calibration to the default sneeze, not a universal constant.
+
+---
+
+## 7. Virtual Origin Parameters (Liu et al. 2021)
+
+**Paper:** Liu et al. 2021 reports virtual_origin_time = 0.002 s and virtual_origin_distance = 0.26 m as **one calibration** for their specific case.
+
+**SneezeLab choice:** Uses these values directly but documents them as "one calibration, not a universal constant."
+
+**Parameters:** `virtual_origin_time`, `virtual_origin_distance`
+
+**Why:** These are specific to the Liu et al. setup. The warning prevents misuse as universal constants.
+
+---
+
+## 8. Mask/Intervention Multipliers (Pendar & Pascoa 2020)
+
+**Paper:** Pendar & Pascoa 2020 reports OpenFOAM scenario multipliers for range reduction and lateral spread increase.
+
+**SneezeLab choice:** Uses these as **scenario multipliers**, NOT as filtration efficiencies.
+
+**Parameters:** All `*_range`, `*_spread`, `*_leak` in interventions.yaml
+
+**Warnings on each:** "Scenario multiplier, not a filtration efficiency." / "Scenario multiplier, NOT a 95% protection claim."
+
+**Validation:** V-MASK-01 (surgical 0.35–0.55×, actual 0.450×), V-HEAD-01 (head bend area 0.65–0.85×, actual 0.722×)
+
+**Why:** The paper's multipliers come from a specific CFD setup. They do not translate to real-world filtration efficiency. The warnings are explicit.
+
+---
+
+## 9. Tissue Multiplier (No Paper)
+
+**Paper:** None. Pendar & Pascoa 2020 does not model tissue.
+
+**SneezeLab choice:** `tissue_range` = 0.25× multiplier (scenario only).
+
+**Warning:** "No measured tissue data. Scenario multiplier only."
+
+**Why:** Users asked for a tissue option. This is a placeholder scenario with explicit warning.
+
+---
+
+## 10. Reflex Layer — All Heuristic (No Clinical Data)
+
+**Paper:** None. The reflex layer has no clinical validation data.
+
+**SneezeLab choice:** All trigger probabilities and bout priors are **heuristic placeholders**, explicitly labelled as such.
+
+**Parameters:** All in reflex.yaml
+
+**Warnings on each:** "Placeholder prior, not a clinical probability." / "Placeholder prior, not a published distribution."
+
+**Header in reflex.yaml:** "HEURISTIC, NOT CLINICAL. The trigger probabilities and bout priors are placeholders pending validation data. They are never presented as published facts."
+
+**Validation:** No validation checks for reflex layer (explicitly excluded)
+
+**Why:** The reflex layer exists for game/scenario completeness. Every parameter carries a warning. No validation checks exist because there is no ground truth.
+
+---
+
+## 11. Sound Radius (Game Heuristic)
+
+**Paper:** None. No acoustic measurement of sneeze audibility.
+
+**SneezeLab choice:** `sound_radius_base` = 2.0 m, `sound_radius_gain` = 0.55 m/(m/s). Formula: sound_radius = base + gain × peak_velocity.
+
+**Warnings:** "Audible radius is a gameplay heuristic, not a measured acoustic quantity."
+
+**Why:** Needed for game stealth mechanics. Explicitly not physics.
+
+---
+
+## 12. Simulation End Time and Samples (SneezeLab Convention)
+
+**Paper:** None.
+
+**SneezeLab choice:** `simulation_end_time` = 10.0 s, `simulation_samples` = 201.
+
+**Why:** v1 convention. Longer times are extrapolation. Documented as convention.
+
+---
+
+## 13. Humidity Thresholds (SneezeLab Convention)
+
+**Paper:** Liu et al. 2021 studies dry (≤20% RH) and humid (≥90% RH) but does not define "dry" vs "humid" thresholds for general use.
+
+**SneezeLab choice:** `humidity_dry_threshold` = 30% RH, `humidity_humid_threshold` = 60% RH.
+
+**Why:** Practical labelling convention for scenario selection. Documented as SneezeLab convention.
+
+---
+
+## 14. Ventilation ACH Values (SneezeLab Convention)
+
+**Paper:** None.
+
+**SneezeLab choice:** `ach_still`=0.3, `ach_poor`=1.0, `ach_normal`=3.0, `ach_well_ventilated`=6.0, `ach_outdoor`=12.0 air changes/hour.
+
+**Why:** Standard ventilation categories for scenario selection. Documented as SneezeLab convention.
+
+---
+
+## 15. Small/Mid/Large Droplet Splits (Aerosol Convention)
+
+**Paper:** Liu et al. 2021 uses <5 µm as airborne, >100 µm as ballistic.
+
+**SneezeLab choice:** `small_mid_split` = 5 µm, `mid_large_split` = 100 µm.
+
+**Why:** Standard aerosol science conventions. Attributed to Liu et al. 2021 as the source using these conventions.
+
+---
+
+## Summary Table
+
+| # | Area | Paper | SneezeLab Choice | Warning? |
+|---|------|-------|------------------|----------|
+| 1 | Velocity curve shape | Han 2021 (figure only) | Quadratic rise + exp decay | No (fit documented) |
+| 2 | Mouth height | Han 2021 (not reported) | Ellipse ratio 0.5 | Yes |
+| 3 | Exhaled volume | Han 2021 (not reported) | 1.0 L from Liu 2021 | No (source cited) |
+| 4 | Droplet velocity range | Han 2021 (2.0–5.4) | Extended to 0.1–18.0 | No (distribution param) |
+| 5 | Bimodal weight | Han 2013 (not reported) | Fitted 0.85 | Yes |
+| 6 | Puff k4 | Liu 2021 / Bourouiba (not given) | Tuned 27.7 | Yes |
+| 7 | Virtual origin | Liu 2021 (one calibration) | Used directly | Yes |
+| 8 | Mask multipliers | Pendar 2020 (scenario) | Used as scenario multipliers | Yes |
+| 9 | Tissue multiplier | None | 0.25× placeholder | Yes |
+| 10 | Reflex layer | None | All heuristic placeholders | Yes (every param) |
+| 11 | Sound radius | None | Game heuristic | Yes |
+| 12 | Sim time/samples | None | 10 s / 201 | No (convention) |
+| 13 | Humidity thresholds | Liu 2021 (extremes only) | 30%/60% | No (convention) |
+| 14 | ACH values | None | Standard categories | No (convention) |
+| 15 | Droplet size splits | Liu 2021 (convention) | 5/100 µm | No (convention) |
