@@ -210,6 +210,26 @@ This file documents every place where SneezeLab's implementation diverges from t
 
 ---
 
+## 17. Monte Carlo draws the whole curve, not one variable
+
+**Paper:** Han et al. 2021 reports a peak velocity, a duration and a peak-time distribution; the volume in Liu et al. 2021 is a stated 1 L, not a measured per-sneeze value.
+
+**SneezeLab choice:** each realisation samples peak velocity, duration and peak time, builds that sneeze's velocity curve, and uses the implied exhaled volume from integrating it against the mouth ellipse. The requested `exhaled_volume_L` still applies to `simulate()` and to `joint=False`.
+
+**Why:** a batch that varied only peak velocity called itself Monte Carlo while holding duration and volume fixed, so the reported spread understated the ensemble and duration never influenced range. The joint ensemble is self-consistent with the single-sneeze warning about implied volume. Cost: default range p90 moves 5.13 -> 5.20 m (+1.4%), which is small because puff growth scales with volume^0.2.
+
+---
+
+## 18. Mask fit variability in the ensemble
+
+**Paper:** Pendar & Pascoa 2020 reports scenario multipliers for cloth, surgical and N95 cases, not a distribution of fit quality.
+
+**SneezeLab choice:** `mask_fit_sigma` = 0.25 (lognormal, multiplicative on the scenario multiplier) is drawn per realisation when a mask is worn. It is labelled a SneezeLab assumption in the YAML and in `MonteCarloResult.warnings`.
+
+**Why:** a single mask number reads as precision the source does not provide. With the spread, masking still reduces p90 (2.98 m vs 5.27 m unmasked) but the batch honestly shows that fit is the dominant uncertainty once a mask is on. This is not a filtration efficiency and does not change the scenario-multiplier framing.
+
+---
+
 ## Summary Table
 
 | # | Area | Paper | SneezeLab Choice | Warning? |
@@ -230,3 +250,5 @@ This file documents every place where SneezeLab's implementation diverges from t
 | 14 | ACH values | None | Standard categories | No (convention) |
 | 15 | Droplet size splits | Liu 2021 (convention) | 5/100 µm | No (convention) |
 | 16 | Gamma droplet alternative | Han 2013 + Babinsky 2002 | Moment-matched gamma (k=5.5963) | Yes (derived) |
+| 17 | Monte Carlo ensemble | Han 2021 (distributions) | Whole curve per realisation, implied volume | No (sourced sampling) |
+| 18 | Mask fit spread | Pendar 2020 (point multipliers) | Lognormal sigma 0.25 on the multiplier | Yes (assumption) |

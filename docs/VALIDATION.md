@@ -9,12 +9,12 @@ python -m sneezelab.validation.checks
 ```
 
 Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
-`tests/test_validation.py`. Latest local run: **27 pass, 0 fail, 0 warn** (43 tests).
+`tests/test_validation.py`. Latest local run: **31 pass, 0 fail, 0 warn** (49 tests).
 
 **Last run (2026-12-13):**
 ```
 [PASS] V-PARAM-00   expected: parameter registry has no structural problems
-            actual: 102 parameters loaded
+            actual: 103 parameters loaded
 [PASS] V-AIR-01     expected: 15.9 +/- 0.5
             actual: 15.9
 [PASS] V-AIR-02     expected: 430.0 +/- 20.0
@@ -57,6 +57,14 @@ Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
             actual: 0.722x
 [PASS] V-REPRO-01   expected: same seed -> identical velocity curve and droplet sample
             actual: curve=True, droplets=True
+[PASS] V-MC-01      expected: same seed -> identical Monte Carlo batch
+            actual: p50 4.8960 vs 4.8960 m
+[PASS] V-MC-02      expected: a different seed moves p50 by < 5%
+            actual: 4.896 vs 4.899 m (0.1%)
+[PASS] V-MC-03      expected: masked p90 is below the unmasked p90 of the same ensemble
+            actual: 2.98 vs 5.27 m (ratio 0.57)
+[PASS] V-MC-04      expected: peak velocity is the strongest rank influence on range
+            actual: top driver peak_velocity_ms
 [PASS] V-SCHEMA-01  expected: export serialises with no NaN/inf and has all required blocks
             actual: 4931 bytes, missing=[]
 [PASS] V-LIC-01     expected: all license files exist
@@ -95,6 +103,10 @@ Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
 | V-MASK-01 | Surgical mask reduces range | 0.35-0.55x baseline | `apply_intervention` |
 | V-HEAD-01 | Head bend reduces area | 0.65-0.85x baseline | `intervention_factors` |
 | V-REPRO-01 | Results are reproducible | identical curve and droplets for equal seeds | two seeded runs |
+| V-MC-01 | Monte Carlo is reproducible | identical batch for equal seeds | two seeded 300-sneeze runs |
+| V-MC-02 | Batch is stable across seeds | p50 shifts < 5% | 300 sneezes, seeds 11 vs 12 |
+| V-MC-03 | Mask ordering survives the ensemble | masked p90 < unmasked p90 of the same ensemble | joint ensemble with `surgical` |
+| V-MC-04 | Range is driven by peak velocity | peak velocity ranks first | Spearman rank correlation |
 | V-SCHEMA-01 | Exports are finite and complete | no NaN/inf, all blocks present | Unity payload through `json.dumps(allow_nan=False)` |
 | V-LIC-01 | All license files exist | 8 files | filesystem |
 | V-LIC-02 | Every `.py` carries the header | copyright holder + Apache | source scan |
@@ -119,6 +131,11 @@ These are honest limits, not hidden assumptions:
    measured filtration efficiency. N95 does not mean 95% protection here.
 5. **Bout priors and trigger priors are placeholders.** Labelled as such in the YAML,
    in the code and in warnings.
+6. **Sensitivity is a ranking, not a variance decomposition.** The Monte Carlo
+   `sensitivity` block reports Spearman rank correlations between sampled drivers and
+   the output. Peak velocity, duration and implied volume are correlated by
+   construction (volume is the integral of that curve), and mask fit variability is a
+   SneezeLab assumption, so the numbers order influence; they do not apportion variance.
 
 ## Documented deviation from the build spec
 

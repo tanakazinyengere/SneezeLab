@@ -2,6 +2,45 @@
 
 *Saving the World with each Sneeze.* Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
 
+## [0.2.0] — Unreleased
+
+### Added
+- **Joint Monte Carlo ensemble.** Every realisation resamples peak velocity, duration
+  and peak time, integrates its own velocity curve into an implied exhaled volume, and
+  drives the puff with that volume. `monte_carlo(..., joint=False)` restores the old
+  peak-velocity-only ensemble and reports `ensemble="fixed"`.
+- **Mask fit band.** With a mask on, the scenario range multiplier is sampled
+  multiplicatively (`mask_fit_sigma`, a labelled SneezeLab assumption), and the batch
+  reports `mask_multiplier_p10/p90` next to `range_p10..p95`.
+- **Unmasked baseline in the same batch.** `baseline_range_p50_m`,
+  `baseline_range_p90_m` and `range_reduction_ratio_p90` separate the mask effect from
+  the natural spread of the ensemble.
+- **Sensitivity ranking.** `sensitivity["range_p90_m"]` and
+  `sensitivity["airborne_after_10s"]` give Spearman rank correlations for each sampled
+  driver, sorted by strength, with the caveat that the drivers are correlated.
+- **Airborne percentiles.** `airborne_after_1s_p10/p90` and
+  `airborne_after_10s_p10/p90` alongside the medians.
+- **Puff volume percentiles.** `implied_volume_p10/p50/p90_L`.
+- Vectorised `puff_geometry_at` in `puff/bourouiba.py`; `range_at` now broadcasts
+  peak velocity against exhaled volume and runs without a Python loop.
+- Validation checks V-MC-01..V-MC-04 (reproducibility, seed stability, mask ordering,
+  influence ranking); `tests/test_monte_carlo.py`; demo "Sneeze ensemble" panel; CLI
+  readout of volume band, airborne band, mask comparison and influence ranking.
+- `mask_fit_sigma` parameter (103 total).
+
+### Changed
+- Monte Carlo range percentiles use the volume implied by each sampled curve rather
+  than the requested 1.0 L. Default p90 moves from 5.13 m to 5.20 m (+1.4%); the
+  change is documented in `DECISIONS.md` #17.
+- Version 0.2.0 in `config.py`, `pyproject.toml` and both result models.
+
+### Verified (2026-12-13)
+- 31 validation checks pass, 0 fail, 0 warn; 49 tests pass
+- Same-seed batch identical; seed 12 vs 11 moves range p50 by 0.1%
+- Surgical mask: p90 2.98 m vs 5.27 m unmasked (ratio 0.57)
+- Range influence: peak velocity rho +0.98, implied volume +0.66, duration +0.16
+- Masked batch influence: mask fit rho +0.97, peak velocity +0.27
+
 ## [0.1.0] — Unreleased (target)
 
 ### Added

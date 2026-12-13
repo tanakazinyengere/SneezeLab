@@ -160,13 +160,20 @@ class SneezeResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     parameter_versions: dict[str, str] = Field(default_factory=dict)
     seed_used: int
-    model_version: str = "0.1.0"
+    model_version: str = "0.2.0"
     credits: dict[str, Any] = Field(default_factory=dict)
     disclaimer: str = ""
 
 
 class MonteCarloResult(BaseModel):
-    """Batch of sneezes reduced to percentiles."""
+    """Batch of sneezes reduced to percentiles.
+
+    ``ensemble`` is ``"joint"`` when every sneeze resampled its whole airflow curve
+    (peak, duration, peak time and the exhaled volume implied by that curve) plus mask
+    fit, or ``"fixed"`` when only peak velocity varied around a pinned scenario.
+    ``sensitivity`` maps an output to Spearman rank correlations against each sampled
+    driver; drivers are not independent, so treat the ranking as indicative.
+    """
 
     n_samples: int
     seed_used: int
@@ -179,9 +186,24 @@ class MonteCarloResult(BaseModel):
     peak_velocity_p50_ms: float
     peak_velocity_p90_ms: float
     duration_p50_ms: float
-    model_version: str = "0.1.0"
+    model_version: str = "0.2.0"
     credits: dict[str, Any] = Field(default_factory=dict)
     disclaimer: str = ""
+    ensemble: Literal["joint", "fixed"] = "joint"
+    airborne_after_1s_p10: float = 0.0
+    airborne_after_1s_p90: float = 0.0
+    airborne_after_10s_p10: float = 0.0
+    airborne_after_10s_p90: float = 0.0
+    implied_volume_p10_L: float = 0.0
+    implied_volume_p50_L: float = 0.0
+    implied_volume_p90_L: float = 0.0
+    mask_multiplier_p10: float = 1.0
+    mask_multiplier_p90: float = 1.0
+    baseline_range_p50_m: float = 0.0
+    baseline_range_p90_m: float = 0.0
+    range_reduction_ratio_p90: float = 1.0
+    sensitivity: dict[str, dict[str, float]] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
 
 
 class Cone(BaseModel):

@@ -44,8 +44,14 @@ result = simulate(preset="normal_sneeze", seed=42)
 print(result.summary)                       # range_p50_m, range_p90_m, airborne_after_10s ...
 
 batch = monte_carlo(SneezeInput(seed=42), n=1000)
-print(batch.range_p50_m, batch.range_p90_m, batch.range_p95_m)
+print(batch.range_p10_m, batch.range_p50_m, batch.range_p90_m, batch.range_p95_m)
+print(batch.sensitivity["range_p90_m"])     # which sampled driver moves the range
 ```
+
+Each Monte Carlo realisation is one coherent sneeze: peak velocity, duration and peak
+time are drawn, the velocity curve is integrated to an implied exhaled volume, and that
+volume drives the puff. With a mask on, the fit multiplier is sampled too, so the batch
+reports both the masked band and the unmasked baseline of the same ensemble.
 
 CLI:
 
@@ -57,7 +63,7 @@ sneezelab run --preset normal_sneeze --seed 42 --output result.json
 ## Validate the claims
 
 ```bash
-sneezelab validate --verbose      # 26 checks: pass / fail / warn
+sneezelab validate --verbose      # 31 checks: pass / fail / warn
 ```
 
 Every check compares the shipping code against a published value or a hard invariant,
@@ -78,7 +84,7 @@ airborne fraction; a one-click Unity JSON download.
 ## Docs
 
 - `docs/ARCHITECTURE.md` - module map and design rules
-- `docs/PARAMETERS.md` - all 100 parameters with sources (generated from the YAML)
+- `docs/PARAMETERS.md` - all 103 parameters with sources (generated from the YAML)
 - `docs/VALIDATION.md` - what passes, what is extrapolated, what is a placeholder
 - `docs/GAMES.md` - contamination zone, ventilation, mask tradeoff, humidity, bout,
   stealth and animation recipes

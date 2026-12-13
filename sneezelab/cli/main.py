@@ -149,11 +149,23 @@ def cmd_monte_carlo(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(payload, indent=2))
     else:
-        print(f"Monte Carlo - {batch.n_samples} sneezes (seed {batch.seed_used})")
+        print(f"Monte Carlo - {batch.n_samples} sneezes (seed {batch.seed_used}, "
+              f"{batch.ensemble} ensemble)")
         print(f"range p10/p50/p90/p95 m: {batch.range_p10_m:.2f} / {batch.range_p50_m:.2f} / "
               f"{batch.range_p90_m:.2f} / {batch.range_p95_m:.2f}")
-        print(f"airborne after 1 s: {batch.airborne_after_1s_p50:.3f}  "
-              f"after 10 s: {batch.airborne_after_10s_p50:.3f}")
+        print(f"puff volume p10/p50/p90 L: {batch.implied_volume_p10_L:.2f} / "
+              f"{batch.implied_volume_p50_L:.2f} / {batch.implied_volume_p90_L:.2f}")
+        print(f"airborne after 1 s: {batch.airborne_after_1s_p50:.3f} (p10-p90 "
+              f"{batch.airborne_after_1s_p10:.3f}-{batch.airborne_after_1s_p90:.3f})  "
+              f"after 10 s: {batch.airborne_after_10s_p50:.3f} (p10-p90 "
+              f"{batch.airborne_after_10s_p10:.3f}-{batch.airborne_after_10s_p90:.3f})")
+        if batch.range_reduction_ratio_p90 < 1.0:
+            print(f"masked p90 {batch.range_p90_m:.2f} m vs unmasked {batch.baseline_range_p90_m:.2f} m "
+                  f"(ratio {batch.range_reduction_ratio_p90:.2f}, fit band "
+                  f"{batch.mask_multiplier_p10:.2f}-{batch.mask_multiplier_p90:.2f})")
+        for output, drivers in batch.sensitivity.items():
+            top = ", ".join(f"{name} {rho:+.2f}" for name, rho in drivers.items())
+            print(f"rank influence on {output}: {top}")
     return 0
 
 

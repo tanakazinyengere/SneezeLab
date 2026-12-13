@@ -181,3 +181,15 @@ parameters:
     warning: "No measured tissue data. Scenario multiplier only."
     version: "1.0"
     last_reviewed: "2026-12-12"
+
+  mask_fit_sigma:
+    value: 0.25
+    unit: lognormal sigma
+    distribution: lognormal
+    distribution_params: { median: 1.0, sigma: 0.25, low: 0.6, high: 1.7 }
+    method: "Multiplicative spread applied to the scenario range multiplier in Monte Carlo ensembles."
+    source: "SneezeLab assumption: Pendar & Pascoa 2020 report point multipliers, not fit distributions"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8726427/"
+    warning: "Fit variability is an assumption, not a measured distribution. Mask factors stay scenario multipliers."
+    version: "1.0"
+    last_reviewed: "2026-12-13"

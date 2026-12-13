@@ -18,9 +18,9 @@ TRIGGER -> AIRFLOW -> DROPLETS -> PUFF / CLOUD -> EVAPORATION + FALLOUT
 | `sneezelab.reflex` | Trigger probability, bout size, inter-sneeze gap | `trigger_probability`, `sample_bout` |
 | `sneezelab.airflow` | Velocity-time curve, mouth geometry, cone | `velocity_curve`, `mouth_area_m2`, `initial_cone` |
 | `sneezelab.droplets` | Five size distributions, velocities, classes | `sample_diameters`, `droplet_stats` |
-| `sneezelab.puff` | Puff scalings, D² evaporation, fallout, room | `puff_trajectory`, `evaporate_diameter`, `airborne_fractions` |
+| `sneezelab.puff` | Puff scalings, D² evaporation, fallout, room | `puff_trajectory`, `puff_geometry_at`, `evaporate_diameter`, `airborne_fractions` |
 | `sneezelab.scenarios` | Presets, masks, environments | `get_preset`, `apply_intervention` |
-| `sneezelab.simulation` | Orchestration and percentiles | `simulate`, `monte_carlo` |
+| `sneezelab.simulation` | Orchestration, joint ensemble, percentiles, sensitivity | `simulate`, `monte_carlo` |
 | `sneezelab.export` | JSON / CSV / Unity / Unreal / Godot | `export`, `build_unity_payload` |
 | `sneezelab.validation` | Published checks, pass/fail/warn | `run_all` |
 | `sneezelab.cli` | `sneezelab run / monte-carlo / validate / export / preset / param` | `main` |
@@ -42,6 +42,9 @@ TRIGGER -> AIRFLOW -> DROPLETS -> PUFF / CLOUD -> EVAPORATION + FALLOUT
    all surface in `result.warnings`, not in a comment nobody reads.
 5. **`max_extent_m` is a lower bound.** Turbulent puffs exceed the reduced-order
    prediction; every result says so in `summary` and `warnings`.
+6. **Uncertainty is ranked, not invented.** Monte Carlo reports which sampled driver
+   moves the output, and labels correlation as a ranking rather than a variance
+   decomposition.
 
 ## Data flow of one sneeze
 
@@ -52,8 +55,10 @@ TRIGGER -> AIRFLOW -> DROPLETS -> PUFF / CLOUD -> EVAPORATION + FALLOUT
 3. Droplets: sample diameters and velocities; reduce to statistics and size classes.
 4. Puff: integrate the `t^(1/4)` puff scaling to 10 s; evaporate by the D² law while
    integrating settling versus cloud radius to get airborne and deposited fractions.
-5. Percentiles: resample the peak-velocity ensemble, recompute the puff extent at
-   10 s for each, and report p10/p50/p90/p95 (after any intervention multiplier).
+5. Percentiles: the single-sneeze path resamples the peak-velocity ensemble at the fixed
+   scenario volume; `monte_carlo()` instead resamples the whole airflow curve per
+   realisation, integrates it to an implied volume, samples mask fit, and reports
+   p10/p50/p90/p95 plus the unmasked baseline and a rank-influence table.
 6. Assembly: `SneezeResult` with credits, parameter versions, warnings and disclaimer.
 
 ## Extension points
@@ -66,6 +71,8 @@ TRIGGER -> AIRFLOW -> DROPLETS -> PUFF / CLOUD -> EVAPORATION + FALLOUT
   register it in `sneezelab/export/__init__.py:ENGINES`.
 - **CFD (v2):** `sneezelab/droplets/formation.py` already names the sheet/ligament
   breakup physics and the Dimensionless groups; `formation_model` is the switch.
+- **New ensemble driver:** sample it inside `monte_carlo()` and add it to the `drivers`
+  dict; the sensitivity table and CLI readout pick it up automatically.
 
 ## Deliberate non-goals in v1
 

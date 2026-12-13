@@ -29,6 +29,7 @@ from sneezelab.config import (
 from sneezelab.export.unity_export import build_unity_payload
 from sneezelab.models import Environment, Intervention, SneezeInput
 from sneezelab.scenarios.presets import preset_names
+from sneezelab.simulation.monte_carlo import monte_carlo
 from sneezelab.simulation.sneeze import simulate
 
 FOOTER = f"{MOTTO} - {COPYRIGHT}. Built by {', '.join(AUTHORS)}."
@@ -134,6 +135,35 @@ def main() -> None:
     cols[1].metric("small < 5 um", f"{result.droplets.fraction_small_lt_5um:.0%}")
     cols[2].metric("mid 5-100 um", f"{result.droplets.fraction_mid_5_to_100um:.0%}")
     cols[3].metric("large > 100 um", f"{result.droplets.fraction_large_gt_100um:.0%}")
+
+    st.subheader("Sneeze ensemble")
+    n = int(controls["n_samples"])  # type: ignore[arg-type]
+    if controls["preset"]:
+        batch = monte_carlo(preset=str(controls["preset"]), n=n, seed=int(controls["seed"]))  # type: ignore[arg-type]
+    else:
+        batch = monte_carlo(build_input(controls), n=n)
+    cols = st.columns(4)
+    cols[0].metric("range p50 (m)", f"{batch.range_p50_m:.2f}")
+    cols[1].metric("range p90 (m)", f"{batch.range_p90_m:.2f}")
+    cols[2].metric(
+        "airborne after 10 s", f"{batch.airborne_after_10s_p50:.0%}",
+        help=f"p10-p90 {batch.airborne_after_10s_p10:.0%}-{batch.airborne_after_10s_p90:.0%}",
+    )
+    cols[3].metric(
+        "puff volume p50 (L)", f"{batch.implied_volume_p50_L:.2f}",
+        help=f"p10-p90 {batch.implied_volume_p10_L:.2f}-{batch.implied_volume_p90_L:.2f} L",
+    )
+    if batch.range_reduction_ratio_p90 < 1.0:
+        st.caption(
+            f"Masked p90 {batch.range_p90_m:.2f} m vs unmasked "
+            f"{batch.baseline_range_p90_m:.2f} m (ratio {batch.range_reduction_ratio_p90:.2f}); "
+            f"mask fit band {batch.mask_multiplier_p10:.2f}-{batch.mask_multiplier_p90:.2f}."
+        )
+    for output, drivers in batch.sensitivity.items():
+        st.caption(
+            f"Rank influence on {output}: "
+            + ", ".join(f"{name} {rho:+.2f}" for name, rho in drivers.items())
+        )
 
     if result.warnings:
         st.subheader("Warnings")

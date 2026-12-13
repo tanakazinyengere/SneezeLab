@@ -31,6 +31,7 @@ from sneezelab.parameters.registry import ParameterRegistry, registry
 from sneezelab.puff.bourouiba import puff_trajectory
 from sneezelab.puff.evaporation import evaporate_diameter, nucleus_diameter_um
 from sneezelab.scenarios.masks import apply_intervention, intervention_factors
+from sneezelab.simulation.monte_carlo import monte_carlo
 from sneezelab.simulation.sneeze import simulate
 from sneezelab.validation.fixtures import fixture_input, fixture_result
 
@@ -265,6 +266,51 @@ def check_reproducibility() -> list[CheckResult]:
     return out
 
 
+def check_monte_carlo() -> list[CheckResult]:
+    """Joint ensemble: reproducibility, mask ordering and influence ranking."""
+    first = monte_carlo(fixture_input(seed=11), n=300)
+    second = monte_carlo(fixture_input(seed=11), n=300)
+    other = monte_carlo(fixture_input(seed=12), n=300)
+    shift = abs(other.range_p50_m - first.range_p50_m) / max(first.range_p50_m, 1e-12)
+    out = [
+        _ok(
+            "V-MC-01",
+            "same seed -> identical Monte Carlo batch",
+            f"p50 {first.range_p50_m:.4f} vs {second.range_p50_m:.4f} m",
+            first.model_dump() == second.model_dump(),
+        ),
+        _ok(
+            "V-MC-02",
+            "a different seed moves p50 by < 5%",
+            f"{first.range_p50_m:.3f} vs {other.range_p50_m:.3f} m ({shift:.1%})",
+            shift <= 0.05,
+        ),
+    ]
+
+    masked = monte_carlo(
+        fixture_input(seed=11, intervention=Intervention(mask="surgical")), n=300
+    )
+    out.append(
+        _ok(
+            "V-MC-03",
+            "masked p90 is below the unmasked p90 of the same ensemble",
+            f"{masked.range_p90_m:.2f} vs {masked.baseline_range_p90_m:.2f} m "
+            f"(ratio {masked.range_reduction_ratio_p90:.2f})",
+            masked.range_p90_m < masked.baseline_range_p90_m,
+        )
+    )
+    top = next(iter(first.sensitivity.get("range_p90_m", {})), "(none)")
+    out.append(
+        _ok(
+            "V-MC-04",
+            "peak velocity is the strongest rank influence on range",
+            f"top driver {top}",
+            top == "peak_velocity_ms",
+        )
+    )
+    return out
+
+
 def check_schema() -> list[CheckResult]:
     result = fixture_result(seed=31)
     payload = build_unity_payload(result)
@@ -366,6 +412,7 @@ def run_all(reg: ParameterRegistry | None = None) -> list[CheckResult]:
     results.extend(check_puff())
     results.extend(check_interventions())
     results.extend(check_reproducibility())
+    results.extend(check_monte_carlo())
     results.extend(check_schema())
     results.extend(check_licensing())
     return results

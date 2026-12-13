@@ -24,16 +24,21 @@ REFERENCE_PEAK_VELOCITY = 15.9
 
 
 def growth_constant(
-    peak_velocity_ms: float,
-    exhaled_volume_L: float = 1.0,
+    peak_velocity_ms: float | np.ndarray,
+    exhaled_volume_L: float | np.ndarray = 1.0,
     drag_C: float | None = None,
     reg: ParameterRegistry | None = None,
-) -> float:
-    """Effective growth constant k4, scaled by peak velocity and exhaled volume."""
+) -> float | np.ndarray:
+    """Effective growth constant k4, scaled by peak velocity and exhaled volume.
+
+    Element-wise: pass arrays for an ensemble and get an array back.
+    """
     reg = reg or registry()
     c = reg.value("drag_C") if drag_C is None else drag_C
-    peak_scale = float(np.clip(peak_velocity_ms / REFERENCE_PEAK_VELOCITY, 0.2, 2.0)) ** 1.4
-    volume_scale = float(np.clip(exhaled_volume_L, 0.2, 2.0)) ** 0.2
+    peak = np.asarray(peak_velocity_ms, dtype=float)
+    volume = np.asarray(exhaled_volume_L, dtype=float)
+    peak_scale = np.clip(peak / REFERENCE_PEAK_VELOCITY, 0.2, 2.0) ** 1.4
+    volume_scale = np.clip(volume, 0.2, 2.0) ** 0.2
     return reg.value("growth_k4") * (1.0 - c) * peak_scale * volume_scale
 
 
@@ -75,22 +80,39 @@ def puff_speed_ms(
     return float(0.25 * k4 / max(s**3, 1e-12))
 
 
+def puff_geometry_at(
+    peak_velocity_ms: float | np.ndarray,
+    exhaled_volume_L: float | np.ndarray = 1.0,
+    t_s: float | None = None,
+    reg: ParameterRegistry | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vectorised (centre_m, radius_m, max_extent_m) at one time for many sneezes.
+
+    Broadcasts ``peak_velocity_ms`` against ``exhaled_volume_L``, so an ensemble of
+    independent sneezes is evaluated without a Python loop.
+    """
+    reg = reg or registry()
+    t = reg.value("simulation_end_time") if t_s is None else t_s
+    alpha = reg.value("entrainment_alpha")
+    z_vo = reg.value("virtual_origin_distance")
+    z_inj = reg.value("injection_distance")
+
+    peaks, volumes = np.broadcast_arrays(
+        np.asarray(peak_velocity_ms, dtype=float),
+        np.asarray(exhaled_volume_L, dtype=float),
+    )
+    k4 = growth_constant(peaks, volumes, reg=reg)
+    s = np.power(z_vo**4 + k4 * max(float(t), 0.0), 0.25)
+    centre = z_inj - z_vo + s
+    radius = alpha * s
+    return centre, radius, centre + radius
+
+
 def range_at(
     peak_velocity_ms: np.ndarray | float,
-    exhaled_volume_L: float = 1.0,
+    exhaled_volume_L: float | np.ndarray = 1.0,
     t_s: float | None = None,
     reg: ParameterRegistry | None = None,
 ) -> np.ndarray:
     """Vectorised puff extent at a given time - used for range percentiles."""
-    reg = reg or registry()
-    t = reg.value("simulation_end_time") if t_s is None else t_s
-    peaks = np.asarray(peak_velocity_ms, dtype=float)
-    out = np.empty_like(peaks, dtype=float)
-    flat = peaks.reshape(-1)
-    flat_out = out.reshape(-1)
-    for i, peak in enumerate(flat):
-        _, _, extent = puff_trajectory(
-            np.array([t]), float(peak), exhaled_volume_L, reg=reg
-        )
-        flat_out[i] = float(extent[0])
-    return out
+    return puff_geometry_at(peak_velocity_ms, exhaled_volume_L, t_s, reg)[2]

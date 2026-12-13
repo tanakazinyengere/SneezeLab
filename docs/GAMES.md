@@ -63,6 +63,25 @@ a masked NPC contaminates less far ahead but more to the sides.
 Read these as scenario multipliers, not filtration efficiencies. Do not display
 "N95 = 95% protection" in your UI; it is not what the model says.
 
+For a contamination zone that does not look suspiciously exact, drive the radius from
+the ensemble instead of the point multiplier:
+
+```python
+from sneezelab import monte_carlo
+from sneezelab.models import SneezeInput, Intervention
+
+batch = monte_carlo(SneezeInput(seed=42, intervention=Intervention(mask="surgical")), n=1000)
+batch.range_p90_m              # masked p90 with fit variability
+batch.baseline_range_p90_m     # same ensemble, no mask
+batch.range_reduction_ratio_p90
+batch.mask_multiplier_p10, batch.mask_multiplier_p90
+```
+
+Once a mask is on, fit is the dominant uncertainty (`sensitivity["range_p90_m"]` puts
+`mask_multiplier` first, above peak velocity). Let a fit diegetic "mask slipped" event
+sample from `mask_multiplier_p90` for a beat of extra tension - and keep the label that
+this is a scenario band, not measured filtration.
+
 ## 4. Humidity
 
 Dry air keeps droplet nuclei airborne longer; humid air drops them sooner. Expose a

@@ -140,6 +140,7 @@ placeholder, the `Method` or `Warning` column says so. Nothing here is a clinica
 | `head_bent_range` | 0.85 | multiplier | Pendar & Pascoa 2020 (range 0.85x, area 0.75x) |  |
 | `head_bent_angle` | 45 | deg | Pendar & Pascoa 2020 |  |
 | `tissue_range` | 0.25 | multiplier | SneezeLab scenario multiplier (no tissue data) | No measured tissue data. Scenario multiplier only. |
+| `mask_fit_sigma` | 0.25 | lognormal sigma | SneezeLab assumption: Pendar & Pascoa 2020 report point multipliers, not fit distributions | Fit variability is an assumption, not a measured distribution. Mask factors stay scenario multipliers. |
 
 ---
 
