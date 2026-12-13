@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Zinyengere"
+    given-names: "Tanaka"
+    affiliation: "Snashco LLC"
+title: "SneezeLab: Open-Source Sneeze Mechanics Model"
+version: 0.1.0
+date-released: 2026-12-12
+url: "https://github.com/tanakazinyengere/SneezeLabs"
+license: Apache-2.0
+abstract: "SneezeLab is an open, validated mechanics model of a sneeze — from trigger to puff. Saving the World with each Sneeze."
+keywords:
+  - sneeze
+  - fluid-mechanics
+  - droplet
+  - puff
+  - game-development
+  - public-health
