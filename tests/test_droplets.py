@@ -31,10 +31,26 @@ def test_unimodal_median_matches_han() -> None:
 
 def test_all_distributions_are_finite_and_bounded() -> None:
     rng = np.random.default_rng(13)
-    for name in ("lognormal_unimodal", "lognormal_bimodal", "han_bimodal", "pareto"):
+    for name in (
+        "lognormal_unimodal",
+        "lognormal_bimodal",
+        "gamma_unimodal",
+        "han_bimodal",
+        "pareto",
+    ):
         d = sample_diameters(5000, name, rng)
         assert np.all(np.isfinite(d))
         assert d.min() >= 1.0 and d.max() <= 1000.0
+
+
+def test_gamma_is_moment_matched_to_unimodal() -> None:
+    rng = np.random.default_rng(16)
+    gamma = sample_diameters(50000, "gamma_unimodal", rng)
+    uni = sample_diameters(50000, "lognormal_unimodal", rng)
+    assert abs(float(np.mean(gamma)) - float(np.mean(uni))) / float(np.mean(uni)) < 0.02
+    assert 330.0 <= float(np.median(gamma)) <= 400.0
+    # Gamma has no long right tail: p99 stays below the log-normal's.
+    assert float(np.percentile(gamma, 99)) < float(np.percentile(uni, 99))
 
 
 def test_velocity_fraction_above_eight_is_low() -> None:

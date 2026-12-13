@@ -9,12 +9,12 @@ python -m sneezelab.validation.checks
 ```
 
 Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
-`tests/test_validation.py`. Latest local run: **26 pass, 0 fail, 0 warn** (42 tests).
+`tests/test_validation.py`. Latest local run: **27 pass, 0 fail, 0 warn** (43 tests).
 
 **Last run (2026-12-13):**
 ```
 [PASS] V-PARAM-00   expected: parameter registry has no structural problems
-            actual: 100 parameters loaded
+            actual: 102 parameters loaded
 [PASS] V-AIR-01     expected: 15.9 +/- 0.5
             actual: 15.9
 [PASS] V-AIR-02     expected: 430.0 +/- 20.0
@@ -35,8 +35,10 @@ Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
             actual: 78.5 um
 [PASS] V-DROP-02    expected: unimodal median 300-420 um
             actual: 361.4 um
+[PASS] V-DROP-05    expected: gamma mean within 2% of unimodal mean
+            actual: 389.8 um vs 391.6 um (0.47%)
 [PASS] V-DROP-03    expected: fraction > 8 m/s < 15% (target < 10%)
-            actual: 3.6%
+            actual: 4.0%
 [PASS] V-DROP-04    expected: droplet cone ~100 deg and wider than the 15 deg airflow cone
             actual: 100.0 deg vs airflow 15.1 deg
 [PASS] V-PUFF-01    expected: centre monotonic 0-2 s
@@ -56,7 +58,7 @@ Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
 [PASS] V-REPRO-01   expected: same seed -> identical velocity curve and droplet sample
             actual: curve=True, droplets=True
 [PASS] V-SCHEMA-01  expected: export serialises with no NaN/inf and has all required blocks
-            actual: 4869 bytes, missing=[]
+            actual: 4931 bytes, missing=[]
 [PASS] V-LIC-01     expected: all license files exist
             actual: missing=[]
 [PASS] V-LIC-02     expected: every .py carries the copyright + Apache header
@@ -84,6 +86,7 @@ Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
 | V-DROP-02 | Han unimodal median | 300-420 um | 20,000 draws |
 | V-DROP-03 | Few fast droplets | < 15% above 8 m/s (target < 10%) | 20,000 velocity draws |
 | V-DROP-04 | Droplets spread wider than airflow | ~100 deg vs 15 deg cone | registry values |
+| V-DROP-05 | Gamma is moment-matched | mean within 2% of the unimodal log-normal mean | 20,000 draws of each |
 | V-PUFF-01 | Puff centre moves forward | strictly increasing 0-2 s | `puff_trajectory` |
 | V-PUFF-02 | Puff grows | strictly increasing radius 0-2 s | `puff_trajectory` |
 | V-PUFF-03 | Max extent is not a hard maximum | documented + flagged | `summary` and `warnings` |

@@ -47,7 +47,13 @@ def sidebar() -> dict[str, object]:
     head_angle = st.sidebar.slider("Head angle down (deg)", 0.0, 90.0, 0.0, 1.0)
     distribution = st.sidebar.selectbox(
         "Droplet distribution",
-        ["han_bimodal", "lognormal_bimodal", "lognormal_unimodal", "pareto"],
+        [
+            "han_bimodal",
+            "lognormal_bimodal",
+            "lognormal_unimodal",
+            "gamma_unimodal",
+            "pareto",
+        ],
     )
     n_samples = st.sidebar.slider("Monte Carlo samples", 100, 5000, 500, 100)
     seed = st.sidebar.number_input("Seed", value=42, step=1)

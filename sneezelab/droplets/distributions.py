@@ -1,7 +1,9 @@
 """Droplet size and velocity distributions (SPEC section 7).
 
-Four distributions are supported. ``han_bimodal`` is the default and is an alias of
-``lognormal_bimodal``, the Han et al. 2013 bimodal fit.
+Five distributions are supported. ``han_bimodal`` is the default and is an alias of
+``lognormal_bimodal``, the Han et al. 2013 bimodal fit. ``gamma_unimodal`` is a
+moment-matched gamma alternative to the unimodal log-normal: it has the same mean and
+variance as ``lognormal_unimodal`` but a lighter left tail and no long right tail.
 
 Mixture weight note: Han reports an overall geometric mean of 74.4 um for the bimodal
 distribution. A 50/50 split of the two fitted peaks (GM 386.2 and 72.0 um) gives an
@@ -52,6 +54,10 @@ def sample_diameters(
             _lognormal(rng, n, reg.value("bimodal_gm_peak2"), reg.value("bimodal_gsd_peak2")),
             _lognormal(rng, n, reg.value("bimodal_gm_peak1"), reg.value("bimodal_gsd_peak1")),
         )
+    elif distribution == "gamma_unimodal":
+        shape = reg.value("gamma_shape")
+        scale = reg.value("gamma_scale")
+        d = rng.gamma(shape=shape, scale=scale, size=n)
     elif distribution == "pareto":
         alpha = float(reg.params("pareto_B").get("alpha", 1.0))
         d_min = reg.value("pareto_d_min")
@@ -60,7 +66,8 @@ def sample_diameters(
     else:
         raise ValueError(
             f"Unknown droplet distribution '{distribution}'. "
-            "Use lognormal_unimodal, lognormal_bimodal, han_bimodal or pareto."
+            "Use lognormal_unimodal, lognormal_bimodal, han_bimodal, gamma_unimodal "
+            "or pareto."
         )
 
     return np.clip(d, MIN_DIAMETER_UM, MAX_DIAMETER_UM)
