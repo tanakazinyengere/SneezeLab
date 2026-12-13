@@ -4,6 +4,7 @@
 # Licensed under the Apache License, Version 2.0 and the SneezeLab Ethical Use Addendum.
 """
 
+from sneezelab.droplets.ballistic import track_droplets
 from sneezelab.droplets.distributions import (
     droplet_class,
     droplet_stats,
@@ -25,5 +26,6 @@ __all__ = [
     "reynolds_number",
     "sample_diameters",
     "sample_droplet_velocities",
+    "track_droplets",
     "weber_number",
 ]

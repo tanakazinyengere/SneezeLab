@@ -148,3 +148,17 @@ parameters:
     source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
     version: "1.0"
     last_reviewed: "2026-12-12"
+
+  mouth_height_m:
+    value: 1.6
+    unit: m
+    distribution_params: { low: 1.2, high: 1.9 }
+    range_min: 1.2
+    range_max: 1.9
+    method: "Launch height for ballistic droplet tracking: standing adult mouth height, scenario assumption."
+    source: "SneezeLab assumption (typical standing adult)"
+    source_url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8663001/"
+    valid_range: [1.0, 2.1]
+    warning: "Mouth height is an assumed standing-adult value, not a measured ensemble statistic."
+    version: "1.0"
+    last_reviewed: "2026-12-13"

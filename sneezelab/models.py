@@ -133,6 +133,17 @@ class DropletStats(BaseModel):
     velocity_p90_ms: float
     velocity_max_ms: float
     droplet_cone_deg: float = 100.0
+    # Ballistic (Lagrangian) tracking, filled by ``simulate``; None when absent.
+    ballistic_n_tracked: int = 0
+    ballistic_landing_p50_m: float | None = None
+    ballistic_landing_p90_m: float | None = None
+    ballistic_fraction_airborne_10s: float | None = None
+    landing_median_small_m: float | None = None
+    landing_median_mid_m: float | None = None
+    landing_median_large_m: float | None = None
+    fraction_landed_small: float | None = None
+    fraction_landed_mid: float | None = None
+    fraction_landed_large: float | None = None
 
 
 class PuffTrajectory(BaseModel):
@@ -147,6 +158,10 @@ class PuffTrajectory(BaseModel):
     max_extent_m: list[float]
     airborne_fraction: list[float]
     deposited_fraction: list[float]
+    # Room effects (filled by ``simulate``); empty on hand-built trajectories.
+    world_centre_m: list[list[float]] = Field(default_factory=list)
+    ventilation_decay: list[float] = Field(default_factory=list)
+    wind_offset_m: list[list[float]] = Field(default_factory=list)
 
 
 class SneezeResult(BaseModel):
@@ -160,7 +175,7 @@ class SneezeResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     parameter_versions: dict[str, str] = Field(default_factory=dict)
     seed_used: int
-    model_version: str = "0.2.0"
+    model_version: str = "0.3.0"
     credits: dict[str, Any] = Field(default_factory=dict)
     disclaimer: str = ""
 
@@ -186,7 +201,7 @@ class MonteCarloResult(BaseModel):
     peak_velocity_p50_ms: float
     peak_velocity_p90_ms: float
     duration_p50_ms: float
-    model_version: str = "0.2.0"
+    model_version: str = "0.3.0"
     credits: dict[str, Any] = Field(default_factory=dict)
     disclaimer: str = ""
     ensemble: Literal["joint", "fixed"] = "joint"
@@ -204,6 +219,12 @@ class MonteCarloResult(BaseModel):
     range_reduction_ratio_p90: float = 1.0
     sensitivity: dict[str, dict[str, float]] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
+    # Room (ventilation + wind) scenario fields, filled by ``monte_carlo``.
+    effective_airborne_after_1s_p50: float = 0.0
+    effective_airborne_after_10s_p50: float = 0.0
+    ventilation_decay_at_10s: float = 1.0
+    wind_drift_m_at_10s: float = 0.0
+    downwind_extent_p90_m: float = 0.0
 
 
 class Cone(BaseModel):

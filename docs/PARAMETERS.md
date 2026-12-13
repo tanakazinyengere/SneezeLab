@@ -26,6 +26,7 @@ placeholder, the `Method` or `Warning` column says so. Nothing here is a clinica
 | `decay_quarters` | 4 | count | Han et al. 2021 shape, SneezeLab fit | Exponential decay time constant = (duration - peak_time) / 4, so v(duration) ~ 2% of peak. |
 | `room_temperature_study` | 24 | C | Han et al. 2021 study conditions |  |
 | `room_humidity_study` | 42.5 | percent_RH | Han et al. 2021 study conditions (40-45%) |  |
+| `mouth_height_m` | 1.6 | m | SneezeLab assumption (typical standing adult) | Mouth height is an assumed standing-adult value, not a measured ensemble statistic. |
 
 ## Droplets
 

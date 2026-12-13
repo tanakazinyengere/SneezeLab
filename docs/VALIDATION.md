@@ -9,12 +9,12 @@ python -m sneezelab.validation.checks
 ```
 
 Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
-`tests/test_validation.py`. Latest local run: **31 pass, 0 fail, 0 warn** (49 tests).
+`tests/test_validation.py`. Latest local run: **35 pass, 0 fail, 0 warn** (57 tests).
 
 **Last run (2026-12-13):**
 ```
 [PASS] V-PARAM-00   expected: parameter registry has no structural problems
-            actual: 103 parameters loaded
+            actual: 104 parameters loaded
 [PASS] V-AIR-01     expected: 15.9 +/- 0.5
             actual: 15.9
 [PASS] V-AIR-02     expected: 430.0 +/- 20.0
@@ -107,6 +107,10 @@ Any `fail` fails CI. `warn` is logged but does not fail. The same checks back
 | V-MC-02 | Batch is stable across seeds | p50 shifts < 5% | 300 sneezes, seeds 11 vs 12 |
 | V-MC-03 | Mask ordering survives the ensemble | masked p90 < unmasked p90 of the same ensemble | joint ensemble with `surgical` |
 | V-MC-04 | Range is driven by peak velocity | peak velocity ranks first | Spearman rank correlation |
+| V-CUNN-01 | Slip correction is the textbook form | Cc(0.5 um) in [1.30, 1.39] | `cunningham_correction` |
+| V-ROOM-01 | Wind drift moves the extent downwind | drift = speed x window; downwind p90 > still-air p90 | `outdoor_windy_sneeze`, seed 42 |
+| V-ROOM-02 | Ventilation dilutes effective airborne fraction | still > well-ventilated effective airborne | two seeded simulations, ACH 0.3 vs 6 |
+| V-BAL-01 | Ballistic tracking separates by size | 500 um droplets land in 10 s; 2 um stay airborne | `track_droplets`, 400 droplets at 3 m/s |
 | V-SCHEMA-01 | Exports are finite and complete | no NaN/inf, all blocks present | Unity payload through `json.dumps(allow_nan=False)` |
 | V-LIC-01 | All license files exist | 8 files | filesystem |
 | V-LIC-02 | Every `.py` carries the header | copyright holder + Apache | source scan |

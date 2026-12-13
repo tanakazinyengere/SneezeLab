@@ -11,6 +11,8 @@ multiplier itself is sampled so the reported range carries a fit band.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from sneezelab.airflow.geometry import mouth_area_m2
@@ -172,6 +174,16 @@ def monte_carlo(
     volume_pcts = percentile_summary(volumes)
     mask_pcts = percentile_summary(masks)
 
+    # Room scenario fields: ventilation dilution multiplies the airborne
+    # fractions; forward wind drift adds to the still-air puff extent.
+    ach = float(environment.air_changes_per_hour or 0.0)
+    decay_1s = float(np.exp(-ach * 1.0 / 3600.0))
+    decay_10s = float(np.exp(-ach * min(10.0, t_end) / 3600.0))
+    drift_10s = float(environment.wind_speed_ms) * min(10.0, t_end)
+    forward_10s = drift_10s * math.cos(
+        math.radians(float(environment.wind_direction_deg))
+    )
+
     return MonteCarloResult(
         n_samples=n_samples,
         seed_used=seed_used,
@@ -199,6 +211,11 @@ def monte_carlo(
         mask_multiplier_p90=mask_pcts["p90"],
         sensitivity=sensitivity,
         warnings=warnings,
+        effective_airborne_after_1s_p50=float(np.median(air_1s) * decay_1s),
+        effective_airborne_after_10s_p50=float(np.median(air_10s) * decay_10s),
+        ventilation_decay_at_10s=decay_10s,
+        wind_drift_m_at_10s=drift_10s,
+        downwind_extent_p90_m=float(pcts["p90"]) + forward_10s,
         model_version=MODEL_VERSION,
         credits=credits(),
         disclaimer=DISCLAIMER,

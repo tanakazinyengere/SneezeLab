@@ -72,6 +72,12 @@ def build_unity_payload(result: SneezeResult) -> dict[str, Any]:
                 "max_extent_p90_m": summary.get("range_p90_m"),
                 "max_extent_p95_m": summary.get("range_p95_m"),
                 "max_extent_is_lower_bound": True,
+                "downwind_extent_p90_m": summary.get("downwind_extent_p90_m"),
+                "wind_offset_m": (
+                    puff.wind_offset_m[:: max(1, len(puff.wind_offset_m) // 8)]
+                    if puff.wind_offset_m
+                    else []
+                ),
             },
             "gameplay": {
                 "contamination_radius_m": summary.get("range_p50_m"),
@@ -79,6 +85,10 @@ def build_unity_payload(result: SneezeResult) -> dict[str, Any]:
                 "contamination_radius_p90_m": summary.get("range_p90_m"),
                 "airborne_fraction_after_1s": summary.get("airborne_after_1s"),
                 "airborne_fraction_after_10s": summary.get("airborne_after_10s"),
+                "effective_airborne_after_10s": summary.get("effective_airborne_after_10s"),
+                "ballistic_landing_p50_m": summary.get("ballistic_landing_p50_m"),
+                "ballistic_landing_p90_m": summary.get("ballistic_landing_p90_m"),
+                "wall_hit": summary.get("wall_hit"),
                 "mask_multiplier": summary.get("mask_multiplier", 1.0),
                 "humidity_label": summary.get("humidity_label"),
                 "sound_radius_m": summary.get("sound_radius_m"),

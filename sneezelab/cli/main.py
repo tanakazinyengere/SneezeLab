@@ -124,7 +124,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         print("-" * 64)
         for key in (
             "preset", "peak_velocity_ms", "duration_ms", "range_p50_m", "range_p90_m",
-            "range_p95_m", "airborne_after_1s", "airborne_after_10s", "humidity_label",
+            "range_p95_m", "airborne_after_1s", "airborne_after_10s",
+            "effective_airborne_after_10s", "ballistic_landing_p90_m",
+            "downwind_extent_p90_m", "wall_hit", "humidity_label",
             "mask_multiplier", "sound_radius_m",
         ):
             if key in result.summary:
@@ -159,6 +161,10 @@ def cmd_monte_carlo(args: argparse.Namespace) -> int:
               f"{batch.airborne_after_1s_p10:.3f}-{batch.airborne_after_1s_p90:.3f})  "
               f"after 10 s: {batch.airborne_after_10s_p50:.3f} (p10-p90 "
               f"{batch.airborne_after_10s_p10:.3f}-{batch.airborne_after_10s_p90:.3f})")
+        print(f"effective airborne after 10 s (ventilation-diluted): "
+              f"{batch.effective_airborne_after_10s_p50:.3f} "
+              f"(decay {batch.ventilation_decay_at_10s:.3f}); wind drift "
+              f"{batch.wind_drift_m_at_10s:.1f} m, downwind p90 {batch.downwind_extent_p90_m:.2f} m")
         if batch.range_reduction_ratio_p90 < 1.0:
             print(f"masked p90 {batch.range_p90_m:.2f} m vs unmasked {batch.baseline_range_p90_m:.2f} m "
                   f"(ratio {batch.range_reduction_ratio_p90:.2f}, fit band "

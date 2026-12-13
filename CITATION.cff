@@ -5,7 +5,7 @@ authors:
     given-names: "Tanaka"
     affiliation: "Snashco LLC"
 title: "SneezeLab: Open-Source Sneeze Mechanics Model"
-version: 0.1.0
+version: 0.3.0
 date-released: 2026-12-12
 url: "https://github.com/tanakazinyengere/SneezeLab"
 license: Apache-2.0

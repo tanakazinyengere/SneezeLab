@@ -17,7 +17,7 @@ TRIGGER -> AIRFLOW -> DROPLETS -> PUFF / CLOUD -> EVAPORATION + FALLOUT
 | `sneezelab.parameters` | Single source of truth for every constant | `registry()`, `ParameterRegistry` |
 | `sneezelab.reflex` | Trigger probability, bout size, inter-sneeze gap | `trigger_probability`, `sample_bout` |
 | `sneezelab.airflow` | Velocity-time curve, mouth geometry, cone | `velocity_curve`, `mouth_area_m2`, `initial_cone` |
-| `sneezelab.droplets` | Five size distributions, velocities, classes | `sample_diameters`, `droplet_stats` |
+| `sneezelab.droplets` | Five size distributions, velocities, classes, ballistic tracking | `sample_diameters`, `droplet_stats`, `track_droplets` |
 | `sneezelab.puff` | Puff scalings, D² evaporation, fallout, room | `puff_trajectory`, `puff_geometry_at`, `evaporate_diameter`, `airborne_fractions` |
 | `sneezelab.scenarios` | Presets, masks, environments | `get_preset`, `apply_intervention` |
 | `sneezelab.simulation` | Orchestration, joint ensemble, percentiles, sensitivity | `simulate`, `monte_carlo` |

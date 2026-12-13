@@ -45,7 +45,17 @@ remaining(t) = exp(-ACH * t / 3600)
 | `outdoor` | 12.0 |
 
 Multiply the airborne fraction by `remaining(t)`. A 3 ACH room keeps ~37% after 20
-minutes, which is enough to make "open a window" a real mechanic.
+minutes, which is enough to make "open a window" a real mechanic. Since 0.3.0,
+`summary["effective_airborne_after_10s"]` (and the Monte Carlo
+`effective_airborne_after_10s_p50`) already include this dilution, and
+`downwind_extent_p90_m` adds forward wind drift for outdoor scenes.
+
+For a **deposition footprint** (where droplets land, e.g. splatter decals or
+surface-contamination zones), use the ballistic fields instead of the cloud
+extent: `ballistic_landing_p50_m` / `ballistic_landing_p90_m` overall, and
+`landing_median_small_m` / `_mid_m` / `_large_m` with `fraction_landed_*` per
+size class. Large droplets land close and fast; the cloud extent is mostly
+carried air, not landed droplets.
 
 ## 3. Mask tradeoff
 

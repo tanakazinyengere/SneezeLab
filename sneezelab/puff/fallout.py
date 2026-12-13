@@ -30,7 +30,7 @@ def cunningham_correction(
     reg = reg or registry()
     d_m = np.maximum(np.asarray(diameter_um, dtype=float) * 1e-6, 1e-9)
     lam = reg.value("air_mean_free_path")
-    return 1.0 + (2.0 * lam / d_m) * (1.257) + 0.4 * np.exp(-1.1 * d_m / (2.0 * lam))
+    return 1.0 + (2.0 * lam / d_m) * (1.257 + 0.4 * np.exp(-1.1 * d_m / (2.0 * lam)))
 
 
 def settling_velocity_ms(
@@ -69,7 +69,7 @@ def airborne_fractions(
     temperature_C: float = 20.0,
     reg: ParameterRegistry | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Fraction of the injected droplet mass still airborne, over time.
+    """Fraction of the injected droplets (count-weighted) still airborne, over time.
 
     Returns ``(airborne, deposited)`` arrays aligned with ``t_s``. Evaporating in dry
     air shrinks droplets, which lowers their settling speed and keeps more of them

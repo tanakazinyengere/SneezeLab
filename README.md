@@ -53,6 +53,14 @@ time are drawn, the velocity curve is integrated to an implied exhaled volume, a
 volume drives the puff. With a mask on, the fit multiplier is sampled too, so the batch
 reports both the masked band and the unmasked baseline of the same ensemble.
 
+On top of the cloud, every result now also flies the droplets themselves: a
+Lagrangian ballistic track (drag, gravity, evaporation, wind) reports where
+droplets actually land by size class (`ballistic_landing_p50_m/p90_m`,
+`fraction_landed_large`, ...), and the room does its part too — ventilation
+dilutes the airborne fraction (`effective_airborne_after_10s`), wind drift
+extends the reach downwind (`downwind_extent_p90_m`), and a given room volume
+flags wall contact.
+
 CLI:
 
 ```bash
@@ -63,7 +71,7 @@ sneezelab run --preset normal_sneeze --seed 42 --output result.json
 ## Validate the claims
 
 ```bash
-sneezelab validate --verbose      # 31 checks: pass / fail / warn
+sneezelab validate --verbose      # 35 checks: pass / fail / warn
 ```
 
 Every check compares the shipping code against a published value or a hard invariant,
@@ -84,7 +92,7 @@ airborne fraction; a one-click Unity JSON download.
 ## Docs
 
 - `docs/ARCHITECTURE.md` - module map and design rules
-- `docs/PARAMETERS.md` - all 103 parameters with sources (generated from the YAML)
+- `docs/PARAMETERS.md` - all 104 parameters with sources (generated from the YAML)
 - `docs/VALIDATION.md` - what passes, what is extrapolated, what is a placeholder
 - `docs/GAMES.md` - contamination zone, ventilation, mask tradeoff, humidity, bout,
   stealth and animation recipes
@@ -100,6 +108,20 @@ export_unity(result, "Assets/SneezePresets/violent_allergy.json")
 ```
 
 The JSON drives particle spawn, animation timing, audio envelope and a contamination zone. Credits and the ethical-use notice are embedded and cannot be stripped. See `docs/GAMES.md`.
+
+## How powerful is it, honestly?
+
+Strong at: turning published sneeze physics (Han PIV airflow, Bourouiba puff,
+Liu evaporation/fallout, Pendar interventions) into reproducible distributions
+with cited parameters, sensitivity ranking, mask/ventilation/wind scenarios and
+per-droplet deposition footprints — ready to drive games, VFX and classroom
+demos via the CLI or the Unity/Godot/Unreal exports.
+
+Not strong at: anything person-specific. The puff is a reduced-order scaling
+(not CFD), masks are scenario multipliers (not filtration), mouth height and
+bout priors are labelled assumptions, and `max_extent` is a lower bound. 35
+validation checks pass (`sneezelab validate`), but passing our own checks is
+not the same as being measured truth — see `docs/VALIDATION.md`.
 
 ## What it cannot do
 

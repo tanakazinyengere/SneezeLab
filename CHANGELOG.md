@@ -2,6 +2,37 @@
 
 *Saving the World with each Sneeze.* Copyright (c) 2026 Tanaka Zinyengere and Snashco LLC
 
+## [0.3.0] - Unreleased
+
+### Added
+- **Ballistic droplet tracking (`droplets/ballistic.py`).** Every sampled droplet is
+  flown individually (Stokes drag with Cunningham correction, gravity, D^2-law
+  evaporation, wind) from mouth height (`mouth_height_m`, a labelled assumption).
+  Results land on `DropletStats` and in `summary`: landing-distance p50/p90,
+  per-class landed fractions and median landing distances, airborne fraction at
+  10 s. This is a deposition footprint, distinct from the puff-cloud extent.
+- **Room effects wired into `simulate()` and `monte_carlo()`.** Ventilation decay
+  `exp(-ACH*t/3600)`, wind drift and forward component, `downwind_extent_p90_m`,
+  `effective_airborne_after_1s/10s`, and wall contact for a cube-from-volume room
+  (`room_volume_m3`). `PuffTrajectory` gains `world_centre_m`,
+  `ventilation_decay` and `wind_offset_m`; the Unity export carries the downwind
+  extent, wind offsets, effective airborne fraction and ballistic footprint.
+- **Monte Carlo room fields.** `effective_airborne_after_1s_p50`,
+  `effective_airborne_after_10s_p50`, `ventilation_decay_at_10s`,
+  `wind_drift_m_at_10s`, `downwind_extent_p90_m`.
+- Validation checks V-CUNN-01, V-ROOM-01, V-ROOM-02, V-BAL-01 (35 checks total);
+  `tests/test_room_ballistic.py`.
+
+### Changed
+- **`simulate()` puff now follows the velocity-curve integral** (implied volume),
+  matching the joint Monte Carlo convention; `requested_volume_L` stays in the
+  summary and a warning fires when the two differ by more than 50%. Headline
+  ranges move ~1% for the reference sneeze.
+- **Fixed the Cunningham slip correction** in `puff/fallout.py` to the textbook
+  form `Cc = 1 + (2*lambda/D)*(1.257 + 0.4*exp(-1.1*D/(2*lambda)))` (the 0.4 term
+  was outside the parentheses). Airborne fractions shift negligibly.
+- Airborne fractions are documented as count-weighted, not mass-weighted.
+
 ## [0.2.0] — Unreleased
 
 ### Added

@@ -252,3 +252,6 @@ This file documents every place where SneezeLab's implementation diverges from t
 | 16 | Gamma droplet alternative | Han 2013 + Babinsky 2002 | Moment-matched gamma (k=5.5963) | Yes (derived) |
 | 17 | Monte Carlo ensemble | Han 2021 (distributions) | Whole curve per realisation, implied volume | No (sourced sampling) |
 | 18 | Mask fit spread | Pendar 2020 (point multipliers) | Lognormal sigma 0.25 on the multiplier | Yes (assumption) |
+| 19 | Puff volume in `simulate()` | Han 2021 (curve) | Velocity-curve integral (implied volume), as in joint MC; requested volume kept in summary | No |
+| 20 | Room effects in headline outputs | Standard ventilation/wind theory | ACH dilution multiplies airborne fractions; wind drift adds a labelled downwind extent; wall contact flagged, not subtracted | Yes (uniform wind, cube room) |
+| 21 | Ballistic droplets | Stokes + Cunningham settling | Exponential-integrator tracking from assumed 1.6 m mouth height; deposition footprint reported beside (not instead of) the cloud model | Yes (assumed mouth height, no turbulence) |

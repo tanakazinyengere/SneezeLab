@@ -23,6 +23,7 @@ from sneezelab.airflow.velocity import (
     velocity_curve,
 )
 from sneezelab.config import DISCLAIMER, LICENSE_FILES, MOTTO, PROJECT_ROOT
+from sneezelab.droplets.ballistic import track_droplets
 from sneezelab.droplets.distributions import sample_diameters, sample_droplet_velocities
 from sneezelab.export.json_export import _clean
 from sneezelab.export.unity_export import build_unity_payload
@@ -30,6 +31,7 @@ from sneezelab.models import Environment, Intervention, SneezeInput
 from sneezelab.parameters.registry import ParameterRegistry, registry
 from sneezelab.puff.bourouiba import puff_trajectory
 from sneezelab.puff.evaporation import evaporate_diameter, nucleus_diameter_um
+from sneezelab.puff.fallout import cunningham_correction
 from sneezelab.scenarios.masks import apply_intervention, intervention_factors
 from sneezelab.simulation.monte_carlo import monte_carlo
 from sneezelab.simulation.sneeze import simulate
@@ -380,6 +382,63 @@ def check_licensing() -> list[CheckResult]:
 
 
 # --------------------------------------------------------------------------
+# Room effects and ballistic droplets
+# --------------------------------------------------------------------------
+def check_room_ballistic() -> list[CheckResult]:
+    reg = registry()
+    cc = float(cunningham_correction(0.5, reg))
+    out = [
+        _ok("V-CUNN-01", "Cunningham Cc(0.5 um) in [1.30, 1.39]", f"{cc:.3f}", 1.30 <= cc <= 1.39)
+    ]
+
+    windy = simulate(preset="outdoor_windy_sneeze", seed=42)
+    drift = float(windy.summary["wind_drift_m_at_10s"])
+    expect_drift = float(windy.input.environment.wind_speed_ms) * float(reg.value("simulation_end_time"))
+    out.append(
+        _ok(
+            "V-ROOM-01",
+            f"wind drift = speed x window ({expect_drift:.1f} m); downwind extent > still-air p90",
+            f"drift {drift:.2f} m, downwind {windy.summary['downwind_extent_p90_m']:.2f} "
+            f"vs range p90 {windy.summary['range_p90_m']:.2f} m",
+            abs(drift - expect_drift) <= 0.5
+            and float(windy.summary["downwind_extent_p90_m"]) > float(windy.summary["range_p90_m"]),
+        )
+    )
+
+    still = simulate(fixture_input(seed=12, environment=Environment(ventilation_label="still")))
+    aired = simulate(fixture_input(seed=12, environment=Environment(ventilation_label="well_ventilated")))
+    out.append(
+        _ok(
+            "V-ROOM-02",
+            "ventilation dilutes effective airborne fraction (still > well-ventilated)",
+            f"still {still.summary['effective_airborne_after_10s']:.3f} "
+            f"(decay {still.summary['ventilation_decay_at_10s']:.3f}) vs aired "
+            f"{aired.summary['effective_airborne_after_10s']:.3f} "
+            f"(decay {aired.summary['ventilation_decay_at_10s']:.3f})",
+            float(still.summary["effective_airborne_after_10s"])
+            > float(aired.summary["effective_airborne_after_10s"])
+            and float(still.summary["ventilation_decay_at_10s"])
+            > float(aired.summary["ventilation_decay_at_10s"]),
+        )
+    )
+
+    rng = np.random.default_rng(5)
+    diameters = np.array([2.0] * 200 + [500.0] * 200)
+    tracked = track_droplets(diameters, np.full(400, 3.0), rng=rng, reg=reg)
+    small_land = tracked["per_class"]["small"]["fraction_landed"]
+    large_land = tracked["per_class"]["large"]["fraction_landed"]
+    out.append(
+        _ok(
+            "V-BAL-01",
+            "500 um droplets land within 10 s; 2 um droplets stay airborne",
+            f"landed by 10 s: small {small_land:.2f}, large {large_land:.2f}",
+            large_land > 0.8 and small_land < 0.05,
+        )
+    )
+    return out
+
+
+# --------------------------------------------------------------------------
 # Runner
 # --------------------------------------------------------------------------
 def run_all(reg: ParameterRegistry | None = None) -> list[CheckResult]:
@@ -410,6 +469,7 @@ def run_all(reg: ParameterRegistry | None = None) -> list[CheckResult]:
     results.extend(check_air())
     results.extend(check_droplets())
     results.extend(check_puff())
+    results.extend(check_room_ballistic())
     results.extend(check_interventions())
     results.extend(check_reproducibility())
     results.extend(check_monte_carlo())

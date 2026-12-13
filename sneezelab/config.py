@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-VERSION = "0.2.0"
-MODEL_VERSION = "0.2.0"
+VERSION = "0.3.0"
+MODEL_VERSION = "0.3.0"
 REPO_URL = "https://github.com/tanakazinyengere/SneezeLab"
 MOTTO = "Saving the World with each Sneeze."
 AUTHORS = ["Tanaka Zinyengere"]

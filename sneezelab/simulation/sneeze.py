@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from sneezelab.airflow.geometry import mouth_area_m2
@@ -20,6 +22,7 @@ from sneezelab.airflow.velocity import (
     velocity_curve,
 )
 from sneezelab.config import DISCLAIMER, MODEL_VERSION, credits
+from sneezelab.droplets.ballistic import track_droplets
 from sneezelab.droplets.distributions import (
     droplet_stats,
     sample_diameters,
@@ -34,7 +37,8 @@ from sneezelab.models import (
 from sneezelab.parameters.registry import ParameterRegistry, registry
 from sneezelab.puff.bourouiba import puff_trajectory, range_at
 from sneezelab.puff.fallout import airborne_fractions
-from sneezelab.scenarios.environments import resolve_environment
+from sneezelab.puff.room import apply_room_effects
+from sneezelab.scenarios.environments import resolve_environment, room_box_from_volume
 from sneezelab.scenarios.masks import apply_intervention, intervention_factors
 from sneezelab.scenarios.presets import get_preset, preset_bout, preset_warnings
 from sneezelab.simulation.results import (
@@ -132,13 +136,29 @@ def simulate(
     diameters = sample_diameters(inp.n_droplets, inp.droplet_distribution, rng, reg)
     velocities = sample_droplet_velocities(inp.n_droplets, peak, rng, reg)
     stats = droplet_stats(diameters, velocities, reg)
+    environment = resolve_environment(inp.environment, reg)
+    t_end = float(reg.value("simulation_end_time"))
+    ball = track_droplets(
+        diameters, velocities, rng=rng, environment=environment, reg=reg, t_end_s=t_end
+    )
+    stats.ballistic_n_tracked = int(ball["n_tracked"])
+    stats.ballistic_landing_p50_m = ball["landing_p50_m"]
+    stats.ballistic_landing_p90_m = ball["landing_p90_m"]
+    stats.ballistic_fraction_airborne_10s = float(ball["fraction_airborne_at_end"])
+    per_class = ball["per_class"]
+    stats.landing_median_small_m = per_class["small"]["landing_median_m"]
+    stats.landing_median_mid_m = per_class["mid"]["landing_median_m"]
+    stats.landing_median_large_m = per_class["large"]["landing_median_m"]
+    stats.fraction_landed_small = per_class["small"]["fraction_landed"]
+    stats.fraction_landed_mid = per_class["mid"]["fraction_landed"]
+    stats.fraction_landed_large = per_class["large"]["fraction_landed"]
 
     # -- Layer 4: puff ----------------------------------------------------
-    t_end = reg.value("simulation_end_time")
+    # The puff is driven by the volume implied by the velocity curve (the same
+    # joint convention as Monte Carlo), not the separately requested volume.
     n_steps = int(reg.value("simulation_samples"))
     t_puff = np.linspace(0.0, t_end, n_steps)
-    environment = resolve_environment(inp.environment, reg)
-    centre, radius, extent = puff_trajectory(t_puff, peak, inp.person.exhaled_volume_L, reg=reg)
+    centre, radius, extent = puff_trajectory(t_puff, peak, volume_L, reg=reg)
 
     factors = intervention_factors(inp.intervention, reg)
     mult = factors["range_multiplier"]
@@ -155,7 +175,7 @@ def simulate(
 
     # -- Range percentiles across the ensemble ----------------------------
     peaks = ensemble_peaks(peak, inp.n_samples, rng, reg)
-    ranges = range_at(peaks, inp.person.exhaled_volume_L, t_end, reg)
+    ranges = range_at(peaks, volume_L, t_end, reg)
     pcts = percentile_summary(ranges)
 
     idx_1s = int(np.argmin(np.abs(t_puff - 1.0)))
@@ -178,6 +198,16 @@ def simulate(
         "peak_time_ms": peak_time,
         "implied_volume_L": volume_L,
         "requested_volume_L": inp.person.exhaled_volume_L,
+        "puff_driven_by": "implied_velocity_integral",
+        "ballistic_landing_p50_m": stats.ballistic_landing_p50_m,
+        "ballistic_landing_p90_m": stats.ballistic_landing_p90_m,
+        "ballistic_fraction_airborne_10s": stats.ballistic_fraction_airborne_10s,
+        "landing_median_small_m": stats.landing_median_small_m,
+        "landing_median_mid_m": stats.landing_median_mid_m,
+        "landing_median_large_m": stats.landing_median_large_m,
+        "fraction_landed_small": stats.fraction_landed_small,
+        "fraction_landed_mid": stats.fraction_landed_mid,
+        "fraction_landed_large": stats.fraction_landed_large,
         "spread_vertical_deg": v_angle,
         "spread_horizontal_deg": h_angle,
         "droplet_cone_deg": stats.droplet_cone_deg,
@@ -200,6 +230,17 @@ def simulate(
     extra_warnings = preset_warnings(preset_name) if preset_name else []
     warnings = build_warnings(
         inp, peak, duration, volume_L, environment, extra=extra_warnings, reg=reg
+    )
+    requested_L = float(inp.person.exhaled_volume_L)
+    if requested_L > 0 and abs(volume_L - requested_L) / requested_L > 0.5:
+        warnings.append(
+            f"Implied volume {volume_L:.2f} L differs from requested {requested_L:.2f} L "
+            "by >50%; the puff follows the velocity-curve integral (joint convention)."
+        )
+    warnings.append(
+        "Ballistic landing distances track individual droplets (Stokes drag, "
+        "evaporation, wind); they are a deposition footprint, distinct from the "
+        "puff-cloud extent, and no landed droplet is removed from the cloud model."
     )
 
     result = SneezeResult(
@@ -234,6 +275,62 @@ def simulate(
 
     if _has_intervention(inp):
         result = apply_intervention(result, inp.intervention, reg)
+    return _apply_room(result, inp, reg)
+
+
+def _apply_room(result: SneezeResult, inp: SneezeInput, reg: ParameterRegistry) -> SneezeResult:
+    """Attach ventilation decay, wind drift and wall contact to a finished result.
+
+    Runs after any intervention scaling, so the room fields describe the final
+    puff. ``effective_airborne_*`` multiplies the cloud airborne fraction by the
+    ventilation dilution factor only; droplets removed by dilution are a room
+    effect, not a settling deposition, and are reported separately.
+    """
+    environment = resolve_environment(inp.environment, reg)
+    t = np.asarray(result.puff.t_s, dtype=float)
+    centre = np.asarray(result.puff.centre_m, dtype=float)
+    radius = np.asarray(result.puff.radius_m, dtype=float)
+    room_dims = room_box_from_volume(environment.room_volume_m3)
+    effects = apply_room_effects(
+        t, centre, radius, environment, room_dims_m=room_dims, reg=reg
+    )
+    result.puff.world_centre_m = effects["world_centre_m"]
+    result.puff.ventilation_decay = effects["ventilation_decay"]
+    result.puff.wind_offset_m = effects["wind_offset_m"]
+
+    decay = np.asarray(effects["ventilation_decay"], dtype=float)
+    idx_1s = int(np.argmin(np.abs(t - 1.0)))
+    idx_10s = int(np.argmin(np.abs(t - 10.0)))
+    t_10 = float(t[idx_10s]) if t.size else 0.0
+    drift = float(environment.wind_speed_ms) * t_10
+    forward = drift * math.cos(math.radians(float(environment.wind_direction_deg)))
+    summary = dict(result.summary)
+    summary.update(
+        {
+            "ventilation_decay_at_1s": float(decay[idx_1s]) if decay.size else 1.0,
+            "ventilation_decay_at_10s": float(decay[idx_10s]) if decay.size else 1.0,
+            "effective_airborne_after_1s": float(summary.get("airborne_after_1s", 0.0))
+            * (float(decay[idx_1s]) if decay.size else 1.0),
+            "effective_airborne_after_10s": float(summary.get("airborne_after_10s", 0.0))
+            * (float(decay[idx_10s]) if decay.size else 1.0),
+            "wind_drift_m_at_10s": drift,
+            "wind_forward_component_m_at_10s": forward,
+            "downwind_extent_p90_m": float(summary.get("range_p90_m", 0.0)) + forward,
+            "wall_hit": bool(effects["wall_hit"]),
+            "room_side_m": float(room_dims[0]) if room_dims else None,
+        }
+    )
+    result.summary = summary
+    if float(environment.wind_speed_ms) > 0.0:
+        result.warnings.append(
+            "Wind advection uses a uniform wind field; downwind extent = still-air "
+            "puff extent + forward wind drift over the window (scenario estimate)."
+        )
+    if bool(effects["wall_hit"]):
+        result.warnings.append(
+            "Puff reaches the room wall within the window (cube-from-volume room). "
+            "Wall deposition is flagged, not subtracted from airborne fractions."
+        )
     return result
 
 
