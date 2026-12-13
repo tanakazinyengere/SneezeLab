@@ -27,4 +27,4 @@ State what changed, which source supports it, and which validation checks you ra
 
 ## Reporting misuse
 
-If you see SneezeLab used for something prohibited by the Ethical Use Addendum, open an issue at https://github.com/tanakazinyengere/SneezeLabs.
+If you see SneezeLab used for something prohibited by the Ethical Use Addendum, open an issue at https://github.com/tanakazinyengere/SneezeLab.

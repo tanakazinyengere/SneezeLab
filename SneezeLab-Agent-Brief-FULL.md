@@ -15,7 +15,7 @@
 - **Project name:** SneezeLab
 - **Parent brand:** SnoozeAI
 - **Legal owner / copyright holder:** Tanaka Zinyengere, Snashco LLC
-- **Repo name:** `SneezeLabs`
+- **Repo name:** `SneezeLab`
 - **Package name:** `sneezelab`
 - **Motto (must appear in README, docs, demo, CLI help, export JSON):** `Saving the World with each Sneeze.`
 - **Tagline:** The open, validated mechanics of a sneeze — trigger to puff.
@@ -124,7 +124,7 @@ SneezeLab — Saving the World with each Sneeze.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License and the
 # SneezeLab Ethical Use Addendum. See LICENSE-CODE and LICENSE-ETHICAL-USE.md.
-# Original work by Tanaka Zinyengere, Snashco LLC — https://github.com/tanakazinyengere/SneezeLabs
+# Original work by Tanaka Zinyengere, Snashco LLC — https://github.com/tanakazinyengere/SneezeLab
 ```
 
 **Parameter YAML header — add to TOP of every `.yaml` in `parameters/`:**
@@ -150,8 +150,8 @@ SneezeLab — Saving the World with each Sneeze.
     "code_license": "Apache-2.0",
     "data_license": "CC-BY-4.0",
     "ethical_use": "See LICENSE-ETHICAL-USE.md — nefarious use is prohibited",
-    "repository": "https://github.com/tanakazinyengere/SneezeLabs",
-    "citation": "Zinyengere, T. & Snashco LLC (2026). SneezeLab: Open-Source Sneeze Mechanics Model. https://github.com/tanakazinyengere/SneezeLabs"
+    "repository": "https://github.com/tanakazinyengere/SneezeLab",
+    "citation": "Zinyengere, T. & Snashco LLC (2026). SneezeLab: Open-Source Sneeze Mechanics Model. https://github.com/tanakazinyengere/SneezeLab"
   }
 }
 ```
@@ -170,7 +170,7 @@ title: "SneezeLab: Open-Source Sneeze Mechanics Model"
 version: 0.1.0
 doi: ""
 date-released: 2026-12-12
-url: "https://github.com/tanakazinyengere/SneezeLabs"
+url: "https://github.com/tanakazinyengere/SneezeLab"
 license: Apache-2.0
 abstract: "SneezeLab is an open, validated mechanics model of a sneeze — from trigger to puff. Saving the World with each Sneeze."
 keywords:
@@ -277,7 +277,7 @@ share requirements in the open licenses — for example:
 
 ...you need a Commercial License from Snashco LLC.
 
-Contact: Snashco LLC — via https://github.com/tanakazinyengere/SneezeLabs
+Contact: Snashco LLC — via https://github.com/tanakazinyengere/SneezeLab
 Subject: SneezeLab Commercial License Request
 
 Commercial licenses are granted at Snashco LLC's sole discretion.
@@ -778,7 +778,7 @@ And get a JSON that drives: particle system, animation timing, audio envelope, c
     "code_license": "Apache-2.0",
     "data_license": "CC-BY-4.0",
     "ethical_use": "See LICENSE-ETHICAL-USE.md — nefarious use is prohibited",
-    "repository": "https://github.com/tanakazinyengere/SneezeLabs",
+    "repository": "https://github.com/tanakazinyengere/SneezeLab",
     "citation": "Zinyengere, T. & Snashco LLC (2026). SneezeLab: Open-Source Sneeze Mechanics Model."
   },
   "sneezelab_version": "0.1.0",

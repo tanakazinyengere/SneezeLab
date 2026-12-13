@@ -30,8 +30,8 @@ It is **not** an app, a detector, a diagnosis tool, a CFD solver, or a neural mo
 ## Install
 
 ```bash
-git clone https://github.com/tanakazinyengere/SneezeLabs
-cd SneezeLabs
+git clone https://github.com/tanakazinyengere/SneezeLab
+cd SneezeLab
 pip install -e .
 ```
 
@@ -85,7 +85,7 @@ The JSON drives particle spawn, animation timing, audio envelope and a contamina
 
 ## How to cite
 
-Zinyengere, T. & Snashco LLC (2026). *SneezeLab: Open-Source Sneeze Mechanics Model.* https://github.com/tanakazinyengere/SneezeLabs — see `CITATION.cff`. Also cite the original papers listed in `docs/PARAMETERS.md`.
+Zinyengere, T. & Snashco LLC (2026). *SneezeLab: Open-Source Sneeze Mechanics Model.* https://github.com/tanakazinyengere/SneezeLab — see `CITATION.cff`. Also cite the original papers listed in `docs/PARAMETERS.md`.
 
 ## Contributing
 

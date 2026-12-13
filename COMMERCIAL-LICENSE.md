@@ -8,7 +8,7 @@ share requirements in the open licenses — for example:
 
 ...you need a Commercial License from Snashco LLC.
 
-Contact: Snashco LLC — via https://github.com/tanakazinyengere/SneezeLabs
+Contact: Snashco LLC — via https://github.com/tanakazinyengere/SneezeLab
 Subject: SneezeLab Commercial License Request
 
 Commercial licenses are granted at Snashco LLC's sole discretion.

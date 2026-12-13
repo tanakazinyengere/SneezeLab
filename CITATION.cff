@@ -7,7 +7,7 @@ authors:
 title: "SneezeLab: Open-Source Sneeze Mechanics Model"
 version: 0.1.0
 date-released: 2026-12-12
-url: "https://github.com/tanakazinyengere/SneezeLabs"
+url: "https://github.com/tanakazinyengere/SneezeLab"
 license: Apache-2.0
 abstract: "SneezeLab is an open, validated mechanics model of a sneeze — from trigger to puff. Saving the World with each Sneeze."
 keywords:

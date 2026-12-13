@@ -21,7 +21,7 @@
 
 Put this in your credits, README or about screen:
 
-> Built with SneezeLab by Tanaka Zinyengere, Snashco LLC — https://github.com/tanakazinyengere/SneezeLabs
+> Built with SneezeLab by Tanaka Zinyengere, Snashco LLC — https://github.com/tanakazinyengere/SneezeLab
 
 Exported JSON files carry a `credits` block. Do not remove it. Removing it is a breach of the Ethical Use Addendum (item 7, Circumvention).
 
