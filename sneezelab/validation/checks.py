@@ -139,6 +139,19 @@ def check_droplets() -> list[CheckResult]:
     out.append(_ok("V-DROP-02", "unimodal median 300-420 um", f"{median_uni:.1f} um",
                    300.0 <= median_uni <= 420.0))
 
+    gamma = sample_diameters(20000, "gamma_unimodal", rng)
+    gamma_mean = float(np.mean(gamma))
+    gamma_target = float(np.mean(uni))
+    gamma_err = abs(gamma_mean - gamma_target) / gamma_target
+    out.append(
+        _ok(
+            "V-DROP-05",
+            "gamma mean within 2% of unimodal mean",
+            f"{gamma_mean:.1f} um vs {gamma_target:.1f} um ({gamma_err:.2%})",
+            gamma_err < 0.02,
+        )
+    )
+
     velocities = sample_droplet_velocities(20000, 15.9, rng)
     fast = float(np.mean(velocities > 8.0))
     out.append(

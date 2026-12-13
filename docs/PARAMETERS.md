@@ -33,6 +33,8 @@ placeholder, the `Method` or `Warning` column says so. Nothing here is a clinica
 | --- | --- | --- | --- | --- |
 | `unimodal_gm` | 360.1 | um | Han et al. 2013, droplet size distribution (unimodal) |  |
 | `unimodal_gsd` | 1.5 | ratio | Han et al. 2013, droplet size distribution (unimodal) |  |
+| `gamma_shape` | 5.5963 | ratio | SneezeLab moment match to Han et al. 2013 unimodal log-normal | Derived parameter: reproduces the log-normal mean and variance, not the paper's fitted PDF. |
+| `gamma_scale` | 69.8583 | um | SneezeLab moment match to Han et al. 2013 unimodal log-normal | scale = variance / mean of the Han 2013 unimodal log-normal. |
 | `bimodal_gm_overall` | 74.4 | um | Han et al. 2013, droplet size distribution (bimodal overall) |  |
 | `bimodal_gsd_overall` | 1.7 | ratio | Han et al. 2013, droplet size distribution (bimodal overall) |  |
 | `bimodal_gm_peak1` | 386.2 | um | Han et al. 2013, droplet size distribution (large peak) |  |

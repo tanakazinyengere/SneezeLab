@@ -200,6 +200,16 @@ This file documents every place where SneezeLab's implementation diverges from t
 
 ---
 
+## 16. Droplet size family for the gamma alternative
+
+**Paper:** Han et al. 2013 (unimodal log-normal); Babinsky & Sojka 2002 (gamma drop-size family).
+
+**SneezeLab choice:** `gamma_unimodal` is sampled from Gamma(k = 5.5963, theta = 69.8583 µm), which is moment-matched to the Han unimodal log-normal (mean 390.95 µm, SD 165.26 µm).
+
+**Why:** Gives users a bounded-tail alternative with the same central tendency. The parameters are derived, not published fits, so the registry flags them with a warning.
+
+---
+
 ## Summary Table
 
 | # | Area | Paper | SneezeLab Choice | Warning? |
@@ -219,3 +229,4 @@ This file documents every place where SneezeLab's implementation diverges from t
 | 13 | Humidity thresholds | Liu 2021 (extremes only) | 30%/60% | No (convention) |
 | 14 | ACH values | None | Standard categories | No (convention) |
 | 15 | Droplet size splits | Liu 2021 (convention) | 5/100 µm | No (convention) |
+| 16 | Gamma droplet alternative | Han 2013 + Babinsky 2002 | Moment-matched gamma (k=5.5963) | Yes (derived) |

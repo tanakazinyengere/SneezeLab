@@ -23,6 +23,27 @@ parameters:
     version: "1.0"
     last_reviewed: "2026-12-12"
 
+  gamma_shape:
+    value: 5.5963
+    unit: ratio
+    distribution: gamma
+    distribution_params: { scale: 69.8583, d_min_um: 1.0, d_max_um: 1000.0 }
+    method: "Moment-matched to the Han 2013 unimodal log-normal (mean 390.95 um, SD 165.26 um): shape = mean^2 / variance. Gamma family per Babinsky & Sojka 2002, doi:10.1016/S0360-1285(02)00004-7."
+    source: "SneezeLab moment match to Han et al. 2013 unimodal log-normal"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    warning: "Derived parameter: reproduces the log-normal mean and variance, not the paper's fitted PDF."
+    version: "1.1"
+    last_reviewed: "2026-12-13"
+
+  gamma_scale:
+    value: 69.8583
+    unit: um
+    source: "SneezeLab moment match to Han et al. 2013 unimodal log-normal"
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/24026469/"
+    method: "scale = variance / mean of the Han 2013 unimodal log-normal."
+    version: "1.1"
+    last_reviewed: "2026-12-13"
+
   bimodal_gm_overall:
     value: 74.4
     unit: um

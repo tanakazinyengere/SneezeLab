@@ -12,7 +12,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Distribution = Literal["lognormal_unimodal", "lognormal_bimodal", "pareto", "han_bimodal"]
+Distribution = Literal[
+    "lognormal_unimodal",
+    "lognormal_bimodal",
+    "gamma_unimodal",
+    "pareto",
+    "han_bimodal",
+]
 MaskType = Literal["none", "cloth", "surgical", "n95", "hand", "elbow"]
 Ventilation = Literal["still", "poor", "normal", "well_ventilated", "outdoor"]
 HumidityLabel = Literal["dry", "normal", "humid"]

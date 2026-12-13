@@ -8,7 +8,7 @@
 - Parameter registry with cited, versioned YAML (airflow, droplets, puff, reflex, baseline)
 - Reflex model: trigger probability, bout size, inter-sneeze interval (placeholder priors, labelled)
 - Airflow model: gamma-shaped velocity curve, spread angles, mouth geometry
-- Droplet model: lognormal unimodal, lognormal bimodal, Pareto, Han bimodal
+- Droplet model: lognormal unimodal, lognormal bimodal, gamma unimodal (moment-matched), Pareto, Han bimodal
 - Puff model: Bourouiba reduced-order puff, D²-law evaporation, Stokes fallout, room and wind effects
 - Scenarios: masks, head angle, 8 game presets
 - Simulation and seeded Monte Carlo with percentile outputs

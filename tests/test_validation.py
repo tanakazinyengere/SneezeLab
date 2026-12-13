@@ -22,6 +22,7 @@ EXPECTED_IDS = {
     "V-DROP-02",
     "V-DROP-03",
     "V-DROP-04",
+    "V-DROP-05",
     "V-PUFF-01",
     "V-PUFF-02",
     "V-PUFF-03",
